@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 Glass OS — Personalized Master Plan</title>
+    <meta name="theme-color" content="#f97316" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="2027 OS" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100%;
+      background: #07080d;
+      color: #f4f6fb;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body[data-skin="hyperion"] {
+      --bg-base:#060608; --accent-1:#f97316; --accent-2:#ef4444; --accent-3:#38bdf8;
+      --rim-top:rgba(255,224,196,0.48); --rim-bot:rgba(249,115,22,0.34);
+      --glass-fill:rgba(20,18,22,0.52); --glass-border:rgba(255,255,255,0.22); --glass-glow:rgba(249,115,22,0.22);
+    }
+    body[data-skin="prism"] {
+      --bg-base:#050712; --accent-1:#38bdf8; --accent-2:#c026d3; --accent-3:#6366f1;
+      --rim-top:rgba(224,242,254,0.62); --rim-bot:rgba(192,38,211,0.38);
+      --glass-fill:rgba(22,28,48,0.36); --glass-border:rgba(255,255,255,0.30); --glass-glow:rgba(56,189,248,0.24);
+    }
+    body[data-skin="atelier"] {
+      --bg-base:#070a09; --accent-1:#e5c168; --accent-2:#10b981; --accent-3:#60a5fa;
+      --rim-top:rgba(248,226,160,0.62); --rim-bot:rgba(229,193,104,0.28);
+      --glass-fill:rgba(14,18,17,0.50); --glass-border:rgba(229,193,104,0.40); --glass-glow:rgba(229,193,104,0.20);
+    }
+    body[data-skin="chrono"] {
+      --bg-base:#05050a; --accent-1:#2dd4bf; --accent-2:#a855f7; --accent-3:#fbbf24;
+      --rim-top:rgba(220,255,248,0.54); --rim-bot:rgba(168,85,247,0.38);
+      --glass-fill:rgba(18,16,30,0.44); --glass-border:rgba(196,181,253,0.30); --glass-glow:rgba(168,85,247,0.28);
+    }
+
+    body { background: var(--bg-base); }
+    .muted { color: rgba(226, 232, 240, 0.68); }
+
+    #backdrop {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+      background: radial-gradient(ellipse at 50% 108%, color-mix(in srgb, var(--accent-1) 18%, transparent), transparent 55%), var(--bg-base);
+    }
+    #silkCanvasSvg { position: absolute; inset: -4%; width: 108%; height: 108%; animation: silkFloat 20s ease-in-out infinite alternate; }
+    @keyframes silkFloat { 0% { transform: scale(1) translate3d(0,0,0); } 100% { transform: scale(1.04) translate3d(-1.2%,1%,0); } }
+    #floorCaustic {
+      position: fixed; left: 50%; bottom: -80px; width: 92vw; max-width: 1100px; height: 220px;
+      transform: translateX(-50%); pointer-events: none; z-index: 1;
+      background: radial-gradient(ellipse at center, color-mix(in srgb, var(--accent-1) 34%, transparent), color-mix(in srgb, var(--accent-2) 14%, transparent) 45%, transparent 72%);
+      filter: blur(42px); opacity: 0.65;
+    }
+
+    .oglass {
+      position: relative;
+      background: linear-gradient(148deg, rgba(255,255,255,0.11) 0%, var(--glass-fill) 42%, rgba(0,0,0,0.34) 100%);
+      backdrop-filter: blur(28px) saturate(215%);
+      -webkit-backdrop-filter: blur(28px) saturate(215%);
+      border: 1.5px solid var(--glass-border);
+      box-shadow: 0 26px 68px rgba(0,0,0,0.58), 0 0 36px var(--glass-glow),
+        inset 0 2px 0 var(--rim-top), inset 1.5px 0 0 rgba(255,255,255,0.22),
+        inset 0 -2px 0 var(--rim-bot), inset 0 0 30px rgba(255,255,255,0.04);
+      overflow: hidden;
+    }
+    .oglass-tile {
+      position: relative;
+      background: linear-gradient(145deg, rgba(255,255,255,0.10), rgba(12,14,22,0.50));
+      backdrop-filter: blur(18px) saturate(190%);
+      -webkit-backdrop-filter: blur(18px) saturate(190%);
+      border: 1px solid rgba(255,255,255,0.18);
+      box-shadow: 0 10px 26px rgba(0,0,0,0.32), inset 0 1px 0 rgba(255,255,255,0.36), inset 0 -1px 0 rgba(0,0,0,0.35);
+    }
+    .oglass-tile:hover {
+      border-color: color-mix(in srgb, var(--accent-1) 65%, white);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.4), 0 0 20px var(--glass-glow), inset 0 1px 0 rgba(255,255,255,0.5);
+    }
+
+    .double-slab-wrap { position: relative; }
+    .double-slab-wrap::before {
+      content: ""; position: absolute; inset: 10px -10px -12px 12px; border-radius: 28px;
+      background: linear-gradient(145deg, rgba(255,255,255,0.06), rgba(0,0,0,0.4));
+      border: 1px solid rgba(255,255,255,0.14); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      pointer-events: none; z-index: 0;
+    }
+    .double-slab-wrap > * { position: relative; z-index: 1; }
+
+    body[data-skin="prism"] .oglass {
+      box-shadow: 0 26px 70px rgba(0,0,0,0.5), 0 0 38px rgba(56,189,248,0.22),
+        inset 0 2px 0 rgba(224,242,254,0.72), inset 2px 0 0 rgba(99,102,241,0.42),
+        inset -2px 0 0 rgba(192,38,211,0.38), inset 0 -2px 0 rgba(56,189,248,0.45);
+    }
+    body[data-skin="atelier"] .oglass {
+      box-shadow: 0 28px 72px rgba(0,0,0,0.62), 0 0 34px rgba(229,193,104,0.18),
+        inset 0 2px 0 rgba(250,232,175,0.7), inset 0 -2px 0 rgba(16,185,129,0.22), inset 0 0 0 4px rgba(229,193,104,0.06);
+    }
+
+    .spec-glint { transition: transform 0.25s cubic-bezier(0.22,1,0.36,1), border-color 0.2s ease; }
+    .spec-glint::after {
+      content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 0.25s ease;
+      background: radial-gradient(380px circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,0.20), color-mix(in srgb,var(--accent-1) 16%, transparent) 28%, transparent 65%); z-index: 2;
+    }
+    .spec-glint:hover::after { opacity: 1; }
+    .spec-glint > * { position: relative; z-index: 3; }
+
+    @media (min-width: 1024px) {
+      .chrono-stage { perspective: 1400px; }
+      .chrono-left  { transform: rotateY(10deg) translateZ(14px); }
+      .chrono-right { transform: rotateY(-10deg) translateZ(14px); }
+      .chrono-center{ transform: translateZ(-12px); }
+      .chrono-left:hover, .chrono-right:hover { transform: rotateY(0deg) translateZ(24px); }
+    }
+
+    .crystal-orb {
+      position: relative; border-radius: 9999px;
+      background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.58) 0%, rgba(56,189,248,0.24) 26%, rgba(15,23,42,0.52) 68%, rgba(192,38,211,0.42) 100%);
+      border: 1.5px solid rgba(255,255,255,0.58);
+      box-shadow: 0 20px 46px rgba(56,189,248,0.28), 0 0 28px rgba(192,38,211,0.26), inset 0 8px 22px rgba(255,255,255,0.52), inset 0 -10px 24px rgba(192,38,211,0.44);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    }
+    .crystal-orb::before {
+      content: ""; position: absolute; top: 12%; left: 19%; width: 34%; height: 17%; border-radius: 9999px; transform: rotate(-28deg);
+      background: linear-gradient(180deg, rgba(255,255,255,0.78), rgba(255,255,255,0)); pointer-events: none;
+    }
+
+    .gear-spin { transform-origin: center; animation: gearRot 22s linear infinite; }
+    .gear-spin-rev { transform-origin: center; animation: gearRot 16s linear infinite reverse; }
+    @keyframes gearRot { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    .molten-sweep { position: relative; overflow: hidden; }
+    .molten-sweep::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(100deg, transparent 28%, rgba(255,255,255,0.48) 50%, transparent 72%);
+      transform: translateX(-130%); animation: msweep 3.1s ease-in-out infinite;
+    }
+    @keyframes msweep { 0%, 50% { transform: translateX(-130%); } 100% { transform: translateX(150%); } }
+
+    .accent-btn { background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); color: #fff; box-shadow: 0 10px 26px var(--glass-glow), inset 0 1px 0 rgba(255,255,255,0.42); }
+    .grad-head { background: linear-gradient(105deg, #fff 12%, var(--accent-1) 62%, var(--accent-2) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+    .dock-reflect::after {
+      content: ""; position: absolute; left: 10%; right: 10%; bottom: -14px; height: 14px; border-radius: 9999px;
+      background: linear-gradient(90deg, transparent, var(--accent-1), var(--accent-2), transparent); filter: blur(12px); opacity: 0.55; pointer-events: none;
+    }
+
+    body.calm #silkCanvasSvg, body.calm .gear-spin, body.calm .gear-spin-rev, body.calm .molten-sweep::after { animation: none !important; }
+    @media (prefers-reduced-motion: reduce) { #silkCanvasSvg, .gear-spin, .gear-spin-rev, .molten-sweep::after { animation: none !important; } }
+
+    .xp-pop {
+      position: fixed; z-index: 99; pointer-events: none; font-size: 12px; font-weight: 800;
+      padding: 4px 11px; border-radius: 9999px; color: #fff;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); box-shadow: 0 10px 26px var(--glass-glow);
+      animation: xpf 0.9s cubic-bezier(0.22,1,0.36,1) forwards;
+    }
+    @keyframes xpf { 0% { opacity:0; transform:translate(-50%,0) scale(0.75);} 20% { opacity:1; transform:translate(-50%,-14px) scale(1.1);} 100% { opacity:0; transform:translate(-50%,-62px) scale(0.95);} }
+
+    #fxCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 90; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    @keyframes enter { from { opacity:0; transform:translateY(10px) scale(0.99); } to { opacity:1; transform:translateY(0) scale(1); } }
+    .stage-enter { animation: enter 0.28s cubic-bezier(0.22,1,0.36,1); }
+    .modal-bg { background: rgba(0,0,0,0.62); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    input[type="range"] { accent-color: var(--accent-1); }
+    input, select, textarea { color: #f4f6fb; }
+    option { background: #11131b; color: #f4f6fb; }
+  </style>
+</head>
+<body data-skin="hyperion" class="text-sm">
+
+  <div id="backdrop" aria-hidden="true"></div>
+  <div id="floorCaustic" aria-hidden="true"></div>
+  <canvas id="fxCanvas" aria-hidden="true"></canvas>
+
+  <div class="relative z-10 max-w-[1440px] mx-auto px-3 sm:px-6 pt-3 sm:pt-4 pb-28 sm:pb-32 space-y-4">
+
+    <!-- Slim Glass Concept Bar -->
+    <header class="oglass rounded-2xl px-3.5 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl flex items-center justify-center font-black text-xs text-white shrink-0" style="background:linear-gradient(135deg,var(--accent-1),var(--accent-2)); box-shadow:0 0 18px var(--glass-glow);">27</div>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="skinTitle" class="font-black text-sm sm:text-base tracking-wide grad-head truncate">HYPERION GLASS OS</span>
+            <span id="xpPill" class="oglass-tile px-2 py-0.5 rounded-full text-xs font-bold tabular-nums">LVL 01 · 60 XP</span>
+          </div>
+          <div class="text-xs muted truncate" id="headerSub">56→70 kg · Debt ₹0 May ’27 · EF ₹1L Dec ’27 · Clean Slate Rebuild</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <div class="oglass-tile rounded-xl p-0.5 flex items-center gap-0.5" role="group" aria-label="OS Concept Architecture">
+          <button type="button" data-skin="hyperion" class="px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer transition">Hyperion</button>
+          <button type="button" data-skin="prism"    class="px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer transition">Prism</button>
+          <button type="button" data-skin="atelier"  class="px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer transition">Atelier</button>
+          <button type="button" data-skin="chrono"   class="px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer transition">Chrono</button>
+        </div>
+        <button id="btnSyncPill" type="button" title="Cloud Sync Status" class="oglass-tile px-2.5 h-8 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"><span id="syncDot" class="w-2 h-2 rounded-full" style="background:#94a3b8"></span><span id="syncPillText" class="hidden sm:inline">Local</span></button>
+        <button id="btnSfx" type="button" title="Toggle Sound FX" class="oglass-tile w-8 h-8 rounded-xl text-xs cursor-pointer flex items-center justify-center">🔊</button>
+        <button id="btnQuick" type="button" class="accent-btn px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer hover:scale-105 transition">+ Add</button>
+      </div>
+    </header>
+
+    <main id="stage" class="min-w-0 stage-enter"></main>
+  </div>
+
+  <!-- Jewel Suspended Glass Dock -->
+  <div class="fixed bottom-3.5 sm:bottom-5 left-1/2 -translate-x-1/2 z-40 max-w-[calc(100vw-16px)] dock-reflect">
+    <nav id="dock" class="oglass rounded-2xl p-1.5 flex items-center gap-1 overflow-x-auto no-scrollbar"></nav>
+  </div>
+
+  <!-- Modal & Day Drawer -->
+  <div id="modalBg" class="hidden fixed inset-0 z-50 modal-bg flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="modalBox" class="oglass w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5"></div>
+  </div>
+  <div id="drawerBg" class="hidden fixed inset-0 z-50 modal-bg flex items-end sm:items-stretch sm:justify-end">
+    <div id="drawerBox" class="oglass w-full sm:w-[420px] max-h-[86vh] sm:max-h-full overflow-y-auto rounded-t-3xl sm:rounded-none sm:rounded-l-3xl p-5"></div>
+  </div>
+  <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 oglass rounded-2xl px-4 py-2 text-xs font-bold"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORE = 'glass_os_personalized_2027_v2';
+
+      const SKIN_META = {
+        hyperion: { name:'HYPERION GLASS OS', sub:'Smoked sapphire · Superbike RPM & molten trails' },
+        prism:    { name:'PRISM LIQUID OS',   sub:'Crystal bevels · Sapphire, violet & cyan silk refraction' },
+        atelier:  { name:'ATELIER TITANIUM',  sub:'Swiss tourbillon crystal · Liquid gold caustics' },
+        chrono:   { name:'CHRONO NEON GLASS', sub:'Curved VisionOS wings · 3D crystal cube chart' }
+      };
+
+      const MONTHS = [
+        { idx:0,  name:'January',   short:'Jan', days:31, q:'Q1', wt:'57.0 kg', theme:'Clean Slate & Routines',
+          focus:'Pay ₹6k CC + ₹1k personal · 16 gym sessions · SolidWorks/Creo audit · Zero-to-one Python basics · No phone after 10:30 PM.' },
+        { idx:1,  name:'February',  short:'Feb', days:28, q:'Q1', wt:'58.0 kg', theme:'Momentum & Consistency',
+          focus:'CC drops to ₹13,900 · Plastic design (draft, ribs, bosses) · Python mini-scripts · Pick 4 portfolio project ideas.' },
+        { idx:2,  name:'March',     short:'Mar', days:31, q:'Q1', wt:'59.0 kg', theme:'Q1 Review & Portfolio Start',
+          focus:'CC drops to ₹7,900 · Start Portfolio Case Study #1 (SolidWorks/GD&T) · AI Agents & Claude Code intro · Reading & Guitar groove.' },
+        { idx:3,  name:'April',     short:'Apr', days:30, q:'Q2', wt:'60.0 kg', theme:'Last Month of ₹8.5k EMI!',
+          focus:'CC drops to ₹1,900 · Finish Case Study #1 · Begin MuscleMate wireframe · Plan 1st-ever 1-day getaway trip!' },
+        { idx:4,  name:'May',       short:'May', days:31, q:'Q2', wt:'61.2 kg', theme:'NON-EMI DEBT ZERO 🎉',
+          focus:'₹8.5k EMI ENDS → ₹15.5k/mo surplus! Pay final ₹1,900 CC + ₹7k Personal + ₹5k Other = DEBT ₹0! First ₹1,600 into EF!' },
+        { idx:5,  name:'June',      short:'Jun', days:30, q:'Q2', wt:'62.2 kg', theme:'Portfolio Live & EF ₹17.1k',
+          focus:'Publish Mechanical Design Portfolio v1! MuscleMate MVP coding · CAE & HyperMesh basics · First 1-day solo/friend trip!' },
+        { idx:6,  name:'July',      short:'Jul', days:31, q:'Q3', wt:'63.2 kg', theme:'MuscleMate + EF ₹32.6k',
+          focus:'Push MuscleMate web+mobile beta · Structural CAE validation case study · Video Editing reel of portfolio · Job-market scan.' },
+        { idx:7,  name:'August',    short:'Aug', days:31, q:'Q3', wt:'64.4 kg', theme:'🎂 24th Birthday (Aug 23)!',
+          focus:'Turn 24 DEBT-FREE with ₹48,100 EF! Celebrate cleanly · Cybersecurity fundamentals · Compare R15 (₹2.2L) vs R2M (₹3.2L).' },
+        { idx:8,  name:'September', short:'Sep', days:30, q:'Q3', wt:'65.5 kg', theme:'Career Leverage & Trip #2',
+          focus:'EF hits ₹63,600 · Start NX CAD / CATIA V5 basics · Apply for higher-paying design roles / prepare hike case · Weekend trip!' },
+        { idx:9,  name:'October',   short:'Oct', days:31, q:'Q4', wt:'66.6 kg', theme:'EF ₹79.1k & Skill Stack',
+          focus:'EF reaches ₹79,100 · Video editing + photography showcase · Public MuscleMate polish · Price riding gear (₹15k + gloves).' },
+        { idx:10, name:'November',  short:'Nov', days:30, q:'Q4', wt:'67.8 kg', theme:'Scorecard Push & Peace',
+          focus:'EF reaches ₹94,600 · Honest communication & spiritual check-in · Plan 1st memorable big trip · Future Lab: FreeCAD/Onshape MCP.' },
+        { idx:11, name:'December',  short:'Dec', days:31, q:'Q4', wt:'68–70 kg', theme:'₹1,00,000 EF HIT! 🏆',
+          focus:'Hit ₹1L Emergency Fund + ₹10,100 Bike Seed + ₹1,000 EMI ENDS! Enter 2028 with ₹16.5k/mo pure surplus for R15/R2M!' }
+      ];
+
+      const PILLARS = {
+        health:    { name:'Health · 56→70 kg',   icon:'💪', color:'#22c55e' },
+        career:    { name:'CAD / Engineering',   icon:'⚙️', color:'#38bdf8' },
+        tech:      { name:'AI · Python · Cyber', icon:'🧠', color:'#a855f7' },
+        projects:  { name:'Portfolio & Builds',  icon:'🛠️', color:'#f97316' },
+        finance:   { name:'Financial Freedom',   icon:'💰', color:'#eab308' },
+        bike:      { name:'R15 / R2M & Trips',   icon:'🏍️', color:'#ef4444' },
+        wellbeing: { name:'Peace · Spirit · Fam',icon:'🌿', color:'#2dd4bf' },
+        hobbies:   { name:'Joy · Guitar · Photo',icon:'🎸', color:'#f472b6' }
+      };
+
+      const DOCK = [
+        { id:'os',        label:'OS Home',    icon:'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>' },
+        { id:'daily',     label:'Day Plan',   icon:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/>' },
+        { id:'months',    label:'12 Months',  icon:'<rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/>' },
+        { id:'finance',   label:'₹ Finance',  icon:'<path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>' },
+        { id:'projects',  label:'Builds/Bike',icon:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>' },
+        { id:'scorecard', label:'14 Goals',   icon:'<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>' },
+        { id:'system',    label:'System',     icon:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09c-.74-.02-1.25.4-1.51 1Z"/>' }
+      ];
+
+      function toISO(d) { return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+      function fromISO(iso) { const [y,m,d]=String(iso||'2027-01-01').split('-').map(Number); return new Date(y||2027,(m||1)-1,d||1); }
+      function shiftDay(iso, n) { const d=fromISO(iso); d.setDate(d.getDate()+n); return toISO(d); }
+      function inr(n) { return '₹'+Math.round(Number(n)||0).toLocaleString('en-IN'); }
+      function esc(s) { return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+      function uid(p) { return p+'_'+Math.random().toString(36).slice(2,7); }
+
+      function defaultState() {
+        const now = new Date();
+        const sd = now.getFullYear()<2027 ? '2027-01-01' : (now.getFullYear()>2027 ? '2027-12-31' : toISO(now));
+        return {
+          skin: 'hyperion',
+          view: 'os',
+          finTab: 'daily',
+          soundOn: true,
+          calmMotion: false,
+          gymSlot: 'morning', // morning 6:30–7:30 or evening 7:30–8:30
+          xp: 60,
+          selectedDate: sd,
+          selectedMonth: 0,
+          profile: {
+            age: 23,
+            heightFt: '5.7 ft',
+            currentWeight: 56,
+            targetWeight: 70,
+            kcalTarget: 2600,
+            proteinTarget: 110,
+            birthday: '2027-08-23'
+          },
+          // EXACT VERIFIED USER NUMBERS
+          finance: {
+            salary: 45000,
+            sideIncome: 0,
+            hostel: 8500,
+            food: 3500,
+            travel: 2500,
+            family: 12000,
+            pocketBuffer: 2000, // gym + mobile + personal cushion
+            emiMain: 8500,
+            emiMainMonths: 4, // Jan, Feb, Mar, Apr 2027
+            emiOther: 1000,
+            emiOtherMonths: 12, // Jan–Dec 2027
+            ccDebt: 25900,
+            ccFixedPay: 6000, // fixed 6000/mo, 0% extra monthly charge
+            personalDebt: 11000,
+            otherDebt: 5000,
+            savings: 0,
+            emergencyTarget: 100000
+          },
+          bike: {
+            selected: 'r15',
+            r15Price: 220000,
+            r2mPrice: 320000,
+            gearBudget: 15000,
+            downPct: 25,
+            loanMonths: 36,
+            aprPct: 11
+          },
+          skills: [
+            { id:'s_sw',   name:'SolidWorks Mastery (Work + Advanced)', pct:45, color:'#38bdf8' },
+            { id:'s_creo', name:'Creo Mastery',                         pct:30, color:'#60a5fa' },
+            { id:'s_gdt',  name:'GD&T & Plastic Product Design',        pct:20, color:'#22d3ee' },
+            { id:'s_cae',  name:'CAE & HyperMesh (Beginner → Pro)',     pct:10, color:'#818cf8' },
+            { id:'s_nx',   name:'NX CAD & CATIA V5/V6 (Q3–Q4)',         pct:0,  color:'#94a3b8' },
+            { id:'s_py',   name:'Python (Zero → Practical)',            pct:0,  color:'#a855f7' },
+            { id:'s_ai',   name:'AI Agents & Claude Code',              pct:0,  color:'#c084fc' },
+            { id:'s_cyb',  name:'Cybersecurity Fundamentals',           pct:0,  color:'#f472b6' },
+            { id:'s_vid',  name:'Video Editing & Photography',          pct:10, color:'#fb923c' },
+            { id:'s_comm', name:'Communication & Confidence',           pct:20, color:'#2dd4bf' }
+          ],
+          projects: [
+            { id:'p_port', name:'Mechanical Design Portfolio', tag:'Q1–Q2 Lead', color:'#38bdf8', desc:'Starting from fresh — 4 real SolidWorks/Creo/Plastic/GD&T/CAE case studies.', steps:[
+              { id:'pt1', text:'Pick 4 product design projects (plastic enclosure, bracket, assembly)', done:false },
+              { id:'pt2', text:'Model in SolidWorks/Creo with proper draft, ribs, bosses & DFM', done:false },
+              { id:'pt3', text:'Add 2D drawings with GD&T + HyperMesh/CAE validation', done:false },
+              { id:'pt4', text:'Publish live portfolio & share demo reels on LinkedIn', done:false }
+            ]},
+            { id:'p_mm', name:'MuscleMate (Web + Mobile)', tag:'Q2–Q4 Flagship', color:'#22c55e', desc:'Built for your own 56 → 70 kg hostel-friendly transformation.', steps:[
+              { id:'m1', text:'Wireframe workout split + hostel protein/calorie logger', done:false },
+              { id:'m2', text:'Build responsive web MVP using Claude Code + Python/JS', done:false },
+              { id:'m3', text:'Package mobile-friendly PWA & use daily for 30 days', done:false },
+              { id:'m4', text:'Launch public beta & explore monetization', done:false }
+            ]},
+            { id:'p_vid', name:'Video Editing & Creative Lab', tag:'Replaces MCP in Q1', color:'#f97316', desc:'Showcase engineering builds, photography & guitar progress.', steps:[
+              { id:'v1', text:'Learn clean cuts, captions, color & audio basics', done:false },
+              { id:'v2', text:'Edit 3 short portfolio / CAD demo reels', done:false },
+              { id:'v3', text:'Practice photography framing & 1 song on guitar', done:false },
+              { id:'v4', text:'Plan Q4/2028 FreeCAD & Onshape MCP (Future Lab!)', done:false }
+            ]}
+          ],
+          trips: [
+            { id:'tr1', q:'Q2', name:'First-Ever 1-Day Getaway', desc:'Low-budget nearby spot — your first solo or friend travel reset.', done:false },
+            { id:'tr2', q:'Q3', name:'First 2-Day Weekend Trip', desc:'Around your Aug 23 birthday or Sep — bring your camera!', done:false },
+            { id:'tr3', q:'Q4', name:'Memorable Year-End Trip', desc:'Celebrate debt-free status, ₹1L EF & 2027 growth!', done:false }
+          ],
+          scorecard: [
+            { id:1,  text:'Gain healthy strength from 56 kg toward 70 kg (target 66–70 kg).', p:'health', done:false },
+            { id:2,  text:'Hold 4-day gym, hostel protein & 7.5h sleep routine.', p:'health', done:false },
+            { id:3,  text:'Master SolidWorks, Creo & Plastic Product Design.', p:'career', done:false },
+            { id:4,  text:'Advance GD&T, CAE/HyperMesh & start NX/CATIA V5.', p:'career', done:false },
+            { id:5,  text:'Learn Python, AI agents, Claude Code & Cybersecurity from zero.', p:'tech', done:false },
+            { id:6,  text:'Publish Mechanical Design Portfolio from scratch.', p:'projects', done:false },
+            { id:7,  text:'Build & use MuscleMate (Web + Mobile).', p:'projects', done:false },
+            { id:8,  text:'Learn Video Editing & level up communication.', p:'hobbies', done:false },
+            { id:9,  text:'Clear ALL ₹41,900 non-EMI debts (target: May 2027!).', p:'finance', done:false },
+            { id:10, text:'Build ₹1,00,000 Emergency Fund (target: Dec 2027!).', p:'finance', done:false },
+            { id:11, text:'Unlock hike / high-paying role & extra income streams.', p:'finance', done:false },
+            { id:12, text:'Take first-ever trips & prep responsibly for Black R15/R2M.', p:'bike', done:false },
+            { id:13, text:'Daily parents call, family support & real relationships.', p:'wellbeing', done:false },
+            { id:14, text:'Protect mental & spiritual peace (no phone >10:30, Reels ≤45m).', p:'wellbeing', done:false }
+          ],
+          habits: [
+            { id:'h_gym',   title:'Gym (4x/wk) or Walk',        sub:'Morning 6:30 / Eve 7:30', p:'health' },
+            { id:'h_food',  title:'Hostel + Eggs/Banana/Fruit', sub:'~2,600 kcal · ~110g prot', p:'health' },
+            { id:'h_cad',   title:'SolidWorks / Creo / GD&T',   sub:'45 min focused', p:'career' },
+            { id:'h_tech',  title:'Python / AI / Cyber',        sub:'45 min beginner step', p:'tech' },
+            { id:'h_call',  title:'Call Parents (Daily)',       sub:'10 min connection', p:'wellbeing' },
+            { id:'h_money', title:'Log ₹ Spend · No New Debt',  sub:'5 min check', p:'finance' },
+            { id:'h_calm',  title:'Spiritual / Calm Walk',      sub:'10 min zero pressure', p:'wellbeing' },
+            { id:'h_joy',   title:'Read / Guitar / Photo',      sub:'20 min pure joy', p:'hobbies' },
+            { id:'h_reels', title:'Social/Reels ≤ 45 min',      sub:'IG, Snap, Shorts cap', p:'wellbeing' },
+            { id:'h_bed',   title:'No Phone After 10:30 PM',    sub:'Sleep 11:00–6:30 (7.5h)', p:'health' }
+          ],
+          monthGoals: {
+            0:[{id:'mg1',p:'finance',text:'Pay CC ₹6,000 + Personal ₹1,000 (surplus ₹7k)',done:false},{id:'mg2',p:'health',text:'Hit 16 gym sessions & track baseline 56 kg',done:false},{id:'mg3',p:'tech',text:'Start Python zero-to-one (Day 1–30)',done:false},{id:'mg4',p:'wellbeing',text:'Keep No-Phone-10:30 PM & ≤45m Reels streak',done:false}],
+            1:[{id:'mg5',p:'finance',text:'Pay CC ₹6,000 (→ ₹13.9k) + Personal ₹1,000',done:false},{id:'mg6',p:'career',text:'2 plastic product design exercises (ribs, draft, bosses)',done:false},{id:'mg7',p:'hobbies',text:'Start 1 book + 15m beginner guitar/photo practice',done:false}],
+            2:[{id:'mg8',p:'finance',text:'Pay CC ₹6,000 (→ ₹7.9k) + Personal ₹1,000',done:false},{id:'mg9',p:'projects',text:'Finish Portfolio Case Study #1 (SolidWorks + GD&T)',done:false},{id:'mg10',p:'tech',text:'First tiny AI Agent / Claude Code workflow',done:false}],
+            3:[{id:'mg11',p:'finance',text:'Final ₹8.5k EMI! CC → ₹1,900, Personal → ₹7,000',done:false},{id:'mg12',p:'career',text:'Finish Case Study #2 (Creo / Plastic DFM)',done:false},{id:'mg13',p:'bike',text:'Plan 1st-ever 1-day getaway trip',done:false}],
+            4:[{id:'mg14',p:'finance',text:'DEBT ZERO! Clear ₹1.9k CC + ₹7k Pers + ₹5k Other → EF ₹1.6k!',done:false},{id:'mg15',p:'projects',text:'Start MuscleMate MVP wireframe',done:false},{id:'mg16',p:'health',text:'Target ~61 kg + steady strength PRs',done:false}],
+            5:[{id:'mg17',p:'finance',text:'Save ₹15,500 → Emergency Fund ₹17,100',done:false},{id:'mg18',p:'projects',text:'Publish Mechanical Design Portfolio v1!',done:false},{id:'mg19',p:'bike',text:'Take 1st-ever 1-day trip!',done:false}],
+            6:[{id:'mg20',p:'finance',text:'Save ₹15,500 → Emergency Fund ₹32,600',done:false},{id:'mg21',p:'career',text:'Add HyperMesh/CAE validation case study',done:false},{id:'mg22',p:'projects',text:'MuscleMate working web+mobile beta',done:false}],
+            7:[{id:'mg23',p:'wellbeing',text:'🎂 Aug 23 — Turn 24 DEBT-FREE with ₹48,100 EF!',done:false},{id:'mg24',p:'finance',text:'Save ₹15,500 → Emergency Fund ₹48,100',done:false},{id:'mg25',p:'tech',text:'Cybersecurity fundamentals module complete',done:false}],
+            8:[{id:'mg26',p:'finance',text:'Save ₹15,500 → Emergency Fund ₹63,600',done:false},{id:'mg27',p:'career',text:'Start NX CAD / CATIA V5 + job switch prep',done:false},{id:'mg28',p:'bike',text:'Take 1st 2-day weekend trip w/ camera',done:false}],
+            9:[{id:'mg29',p:'finance',text:'Save ₹15,500 → Emergency Fund ₹79,100',done:false},{id:'mg30',p:'hobbies',text:'Edit 3 short portfolio/travel reels',done:false},{id:'mg31',p:'bike',text:'Compare R15 (₹2.2L) vs R2M (₹3.2L) + gear ₹15k',done:false}],
+            10:[{id:'mg32',p:'finance',text:'Save ₹15,500 → Emergency Fund ₹94,600',done:false},{id:'mg33',p:'career',text:'Hike / high-paying job interviews push',done:false},{id:'mg34',p:'health',text:'Strong push toward 68–70 kg lean weight',done:false}],
+            11:[{id:'mg35',p:'finance',text:'₹1,00,000 EF HIT + ₹10.1k Bike Seed + ₹1k EMI ENDS!',done:false},{id:'mg36',p:'wellbeing',text:'Honest 14-Goal Scorecard & 2028 R15/R2M launch plan',done:false},{id:'mg37',p:'projects',text:'Future Lab: Prep FreeCAD / Onshape MCP for 2028',done:false}]
+          },
+          dayLogs: {},
+          txns: []
+        };
+      }
+
+      let state = (() => {
+        try {
+          const r = localStorage.getItem(STORE);
+          if (!r) return defaultState();
+          const p = JSON.parse(r);
+          if (p && p.finance && p.scorecard && p.finance.hostel !== undefined) {
+            p.txns = Array.isArray(p.txns) ? p.txns : [];
+            p.finTab = p.finTab || 'daily';
+            return p;
+          }
+          return defaultState();
+        } catch (_) { return defaultState(); }
+      })();
+
+      let finFilterType = 'all';
+      let finSearch = '';
+
+      const FIN_CATS = [
+        { id:'Hostel',      icon:'🏠', color:'#38bdf8', group:'expense' },
+        { id:'Food',        icon:'🍛', color:'#22c55e', group:'expense' },
+        { id:'Travel',      icon:'🚌', color:'#f59e0b', group:'expense' },
+        { id:'Family',      icon:'👨‍👩‍👦', color:'#2dd4bf', group:'expense' },
+        { id:'Gym/Health',  icon:'💪', color:'#4ade80', group:'expense' },
+        { id:'Mobile/Bills',icon:'📱', color:'#818cf8', group:'expense' },
+        { id:'Want/Fun',    icon:'🛍️', color:'#f472b6', group:'expense' },
+        { id:'EMI Main',    icon:'🏦', color:'#ef4444', group:'expense' },
+        { id:'EMI Other',   icon:'📄', color:'#fb923c', group:'expense' },
+        { id:'CC Pay',      icon:'💳', color:'#eab308', group:'debt' },
+        { id:'Personal Pay',icon:'🤝', color:'#facc15', group:'debt' },
+        { id:'Other Loan',  icon:'🧾', color:'#fde047', group:'debt' },
+        { id:'Emergency EF',icon:'🛡️', color:'#0ea5e9', group:'savings' },
+        { id:'Bike Fund',   icon:'🏍️', color:'#f97316', group:'savings' },
+        { id:'Salary',      icon:'💼', color:'#10b981', group:'income' },
+        { id:'Side Income', icon:'⚡', color:'#34d399', group:'income' }
+      ];
+
+      function getFinCat(id) {
+        return FIN_CATS.find(c => c.id === id) || { id:id||'Other', icon:'💸', color:'#94a3b8', group:'expense' };
+      }
+
+      function liveBalancesFromTxns() {
+        const f = state.finance;
+        const tx = state.txns || [];
+        const sumBy = (type, cat) => tx.filter(t => t.type === type && (!cat || t.cat === cat)).reduce((s, t) => s + (Number(t.amount)||0), 0);
+        const ccPaid = sumBy('debt', 'CC Pay');
+        const persPaid = sumBy('debt', 'Personal Pay');
+        const othPaid = sumBy('debt', 'Other Loan');
+        const efSaved = sumBy('savings', 'Emergency EF');
+        const bikeSaved = sumBy('savings', 'Bike Fund');
+        return {
+          ccPaid, ccLeft: Math.max(0, (Number(f.ccDebt)||0) - ccPaid),
+          persPaid, persLeft: Math.max(0, (Number(f.personalDebt)||0) - persPaid),
+          othPaid, othLeft: Math.max(0, (Number(f.otherDebt)||0) - othPaid),
+          efSaved: (Number(f.savings)||0) + efSaved,
+          bikeSaved
+        };
+      }
+
+      function getMonthActuals(ymPrefix) {
+        const tx = (state.txns || []).filter(t => String(t.date||'').startsWith(ymPrefix));
+        const byType = tp => tx.filter(t => t.type === tp).reduce((s, t) => s + (Number(t.amount)||0), 0);
+        const byCat = {};
+        tx.forEach(t => { byCat[t.cat] = (byCat[t.cat]||0) + (Number(t.amount)||0); });
+        const income = byType('income');
+        const expense = byType('expense');
+        const debt = byType('debt');
+        const savings = byType('savings');
+        return { tx, byCat, income, expense, debt, savings, net: income - expense - debt - savings };
+      }
+
+      function addTxn(entry, ev) {
+        const amt = Math.round(Number(entry.amount) || 0);
+        if (amt <= 0) { toast('Enter a valid amount > ₹0'); return false; }
+        const date = entry.date || state.selectedDate;
+        const item = {
+          id: uid('tx'),
+          date,
+          type: entry.type || 'expense',
+          cat: entry.cat || 'Food',
+          mode: entry.mode || 'UPI',
+          amount: amt,
+          note: String(entry.note || '').trim()
+        };
+        state.txns = state.txns || [];
+        state.txns.unshift(item);
+        // Auto check off daily finance habit!
+        ensureDay(date).habits.h_money = true;
+        save();
+        gainXp(10, ev, `Logged ${inr(amt)} · ${item.cat}`);
+        return true;
+      }
+
+      function exportFinCsv() {
+        const rows = [['Date','Type','Category','Amount (INR)','Payment Mode','Note']];
+        (state.txns || []).slice().sort((a,b)=>b.date.localeCompare(a.date)).forEach(t => {
+          rows.push([t.date, t.type, t.cat, t.amount, t.mode, '"' + String(t.note||'').replace(/"/g,'""') + '"']);
+        });
+        const csv = rows.map(r => r.join(',')).join('\n');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([csv], { type:'text/csv;charset=utf-8;' }));
+        a.download = '2027-daily-finance-log.csv';
+        a.click();
+        toast('Exported CSV!');
+      }
+
+      let timer = { min:25, left:25*60, running:false, id:null };
+      const CLOUD_CFG_KEY = 'glass_os_cloud_cfg_v1';
+      let cloudCfg = (() => {
+        try {
+          const r = localStorage.getItem(CLOUD_CFG_KEY);
+          return r ? JSON.parse(r) : { url:'', key:'', autoSync:true, lastSync:'', pending:false };
+        } catch (_) { return { url:'', key:'', autoSync:true, lastSync:'', pending:false }; }
+      })();
+      function saveCloudCfg() { try { localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudCfg)); } catch (_) {} }
+      let pushTimer = null;
+      let deferredInstallPrompt = null;
+
+      function setSyncPill(mode, text) {
+        const dot = document.getElementById('syncDot');
+        const lbl = document.getElementById('syncPillText');
+        const map = { local:'#94a3b8', idle:'#38bdf8', syncing:'#fbbf24', ok:'#22c55e', offline:'#f97316', err:'#ef4444' };
+        if (dot) dot.style.background = map[mode] || '#94a3b8';
+        const finalText = text || (mode==='ok'?'Synced':mode==='syncing'?'Syncing…':mode==='offline'?'Offline':mode==='err'?'Sync Error':mode==='idle'?'Ready':'Local');
+        if (lbl) lbl.textContent = finalText;
+        const stEl = document.getElementById('cloudStatusText');
+        if (stEl) stEl.textContent = finalText;
+      }
+
+      function save(skipPush) {
+        if (!skipPush) state.updatedAt = new Date().toISOString();
+        try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (_) {}
+        if (!skipPush && cloudCfg.url && cloudCfg.key && cloudCfg.autoSync) {
+          cloudCfg.pending = true; saveCloudCfg();
+          clearTimeout(pushTimer);
+          pushTimer = setTimeout(() => { pushToCloud(true); }, 2200);
+        }
+      }
+
+      async function pushToCloud(silent) {
+        if (!cloudCfg.url || !cloudCfg.key) { if (!silent) toast('Add Web App URL & Sync Key first'); return; }
+        if (!navigator.onLine) { setSyncPill('offline', 'Offline'); return; }
+        setSyncPill('syncing', 'Syncing…');
+        try {
+          const updatedAt = state.updatedAt || new Date().toISOString();
+          state.updatedAt = updatedAt;
+          const res = await fetch(cloudCfg.url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ key: cloudCfg.key, updatedAt, state })
+          });
+          const data = await res.json();
+          if (!data || !data.ok) throw new Error((data && data.error) || 'Sync rejected');
+          cloudCfg.lastSync = new Date().toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit' });
+          cloudCfg.pending = false;
+          saveCloudCfg();
+          setSyncPill('ok', 'Synced ' + cloudCfg.lastSync);
+          if (!silent) { sfx('win'); toast('Synced to Google Sheet! (' + (data.txCount || 0) + ' txns)'); }
+        } catch (err) {
+          setSyncPill('err', 'Sync Error');
+          if (!silent) toast('Sync failed: ' + (err.message || err));
+        }
+      }
+
+      async function pullFromCloud(silent, force) {
+        if (!cloudCfg.url || !cloudCfg.key) { if (!silent) toast('Add Web App URL & Sync Key first'); return; }
+        if (!navigator.onLine) { setSyncPill('offline', 'Offline'); return; }
+        setSyncPill('syncing', 'Pulling…');
+        try {
+          const sep = cloudCfg.url.includes('?') ? '&' : '?';
+          const res = await fetch(cloudCfg.url + sep + 'key=' + encodeURIComponent(cloudCfg.key) + '&t=' + Date.now());
+          const data = await res.json();
+          if (!data || !data.ok) throw new Error((data && data.error) || 'Pull rejected');
+          if (data.empty || !data.state) {
+            setSyncPill('idle', 'Sheet Empty');
+            if (!silent) toast('Sheet is empty — click Push Now to seed it!');
+            return;
+          }
+          const remoteTs = data.updatedAt ? Date.parse(data.updatedAt) : 0;
+          const localTs = state.updatedAt ? Date.parse(state.updatedAt) : 0;
+          if (!force && silent && localTs > remoteTs + 2000) {
+            setSyncPill('idle', 'Local Newer');
+            return;
+          }
+          state = data.state;
+          state.txns = Array.isArray(state.txns) ? state.txns : [];
+          state.finTab = state.finTab || 'daily';
+          save(true);
+          cloudCfg.lastSync = new Date().toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit' });
+          cloudCfg.pending = false;
+          saveCloudCfg();
+          applySkin(); renderAll();
+          setSyncPill('ok', 'Synced ' + cloudCfg.lastSync);
+          if (!silent) { sfx('win'); toast('Pulled latest plan from Google Sheet!'); }
+        } catch (err) {
+          setSyncPill('err', 'Sync Error');
+          if (!silent) toast('Pull failed: ' + (err.message || err));
+        }
+      }
+
+      // ======== EXACT OPTICAL SILK BACKDROPS ========
+      function renderBackdropSVG(skin) {
+        if (skin === 'hyperion') {
+          return `<svg id="silkCanvasSvg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="hg1" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#f97316"/><stop offset="50%" stop-color="#ef4444"/><stop offset="100%" stop-color="#38bdf8" stop-opacity="0.7"/></linearGradient>
+              <linearGradient id="hg2" x1="0%" y1="80%" x2="100%" y2="20%"><stop offset="0%" stop-color="#fb923c" stop-opacity="0.85"/><stop offset="55%" stop-color="#1e3a8a" stop-opacity="0.7"/><stop offset="100%" stop-color="#dc2626" stop-opacity="0.9"/></linearGradient>
+              <filter id="hblur"><feGaussianBlur stdDeviation="22"/></filter>
+              <filter id="hglow"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            </defs>
+            <path d="M-120,760 C260,520 560,640 880,360 C1180,100 1420,260 1720,40" fill="none" stroke="url(#hg1)" stroke-width="95" filter="url(#hblur)" opacity="0.62"/>
+            <path d="M-60,820 C340,620 680,180 1080,460 C1340,640 1520,360 1720,220" fill="none" stroke="url(#hg2)" stroke-width="64" filter="url(#hblur)" opacity="0.58"/>
+            <path d="M-80,710 C280,480 580,590 880,330 C1180,90 1420,240 1700,60" fill="none" stroke="url(#hg1)" stroke-width="14" filter="url(#hglow)" opacity="0.9"/>
+            <path d="M-80,722 C280,492 580,602 880,342 C1180,102 1420,252 1700,72" fill="none" stroke="#fff3e0" stroke-width="2.5" opacity="0.65"/>
+            <path d="M-40,780 C360,560 720,180 1120,430 C1380,590 1560,320 1720,200" fill="none" stroke="#ef4444" stroke-width="8" filter="url(#hglow)" opacity="0.78"/>
+          </svg>`;
+        }
+        if (skin === 'prism') {
+          return `<svg id="silkCanvasSvg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="pg1" x1="0%" y1="50%" x2="100%" y2="50%"><stop offset="0%" stop-color="#0284c7"/><stop offset="35%" stop-color="#38bdf8"/><stop offset="68%" stop-color="#a855f7"/><stop offset="100%" stop-color="#e879f9"/></linearGradient>
+              <linearGradient id="pg2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#38bdf8" stop-opacity="0.8"/><stop offset="50%" stop-color="#6366f1"/><stop offset="100%" stop-color="#c026d3"/></linearGradient>
+              <filter id="pblur"><feGaussianBlur stdDeviation="24"/></filter>
+              <filter id="pglow"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            </defs>
+            <path d="M-120,480 C180,260 440,680 800,450 C1140,220 1380,680 1720,380" fill="none" stroke="url(#pg1)" stroke-width="135" filter="url(#pblur)" opacity="0.7"/>
+            <path d="M-100,420 C220,660 520,220 820,470 C1120,700 1380,240 1720,440" fill="none" stroke="url(#pg2)" stroke-width="76" filter="url(#pblur)" opacity="0.6"/>
+            <path d="M-120,475 C180,255 440,675 800,445 C1140,215 1380,675 1720,375" fill="none" stroke="url(#pg1)" stroke-width="20" filter="url(#pglow)" opacity="0.9"/>
+            <path d="M-120,482 C180,262 440,682 800,452 C1140,222 1380,682 1720,382" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.75"/>
+          </svg>`;
+        }
+        if (skin === 'atelier') {
+          return `<svg id="silkCanvasSvg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="ag1" x1="0%" y1="50%" x2="100%" y2="50%"><stop offset="0%" stop-color="#856320"/><stop offset="35%" stop-color="#f5d47a"/><stop offset="65%" stop-color="#059669"/><stop offset="100%" stop-color="#1e3a8a"/></linearGradient>
+              <linearGradient id="ag2" x1="100%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#e5c168"/><stop offset="50%" stop-color="#065f46"/><stop offset="100%" stop-color="#0f172a"/></linearGradient>
+              <filter id="ablur"><feGaussianBlur stdDeviation="20"/></filter>
+              <filter id="aglow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            </defs>
+            <path d="M-120,520 C240,260 540,640 860,440 C1180,240 1400,560 1720,320" fill="none" stroke="url(#ag1)" stroke-width="125" filter="url(#ablur)" opacity="0.78"/>
+            <path d="M-120,440 C260,640 620,280 960,490 C1280,680 1460,340 1720,440" fill="none" stroke="url(#ag2)" stroke-width="78" filter="url(#ablur)" opacity="0.7"/>
+            <path d="M-120,505 C240,255 540,625 860,432 C1180,235 1400,550 1720,315" fill="none" stroke="#f5d47a" stroke-width="18" filter="url(#aglow)" opacity="0.88"/>
+            <path d="M-120,512 C240,262 540,632 860,439 C1180,242 1400,557 1720,322" fill="none" stroke="#fef9c3" stroke-width="3" opacity="0.78"/>
+          </svg>`;
+        }
+        return `<svg id="silkCanvasSvg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <radialGradient id="cnSph1" cx="30%" cy="30%" r="70%"><stop offset="0%" stop-color="#fff" stop-opacity="0.75"/><stop offset="30%" stop-color="#2dd4bf" stop-opacity="0.45"/><stop offset="75%" stop-color="#7c3aed" stop-opacity="0.35"/><stop offset="100%" stop-color="#05050a" stop-opacity="0.1"/></radialGradient>
+            <radialGradient id="cnSph2" cx="32%" cy="28%" r="70%"><stop offset="0%" stop-color="#fef3c7" stop-opacity="0.8"/><stop offset="35%" stop-color="#a855f7" stop-opacity="0.52"/><stop offset="80%" stop-color="#fbbf24" stop-opacity="0.35"/><stop offset="100%" stop-color="#05050a" stop-opacity="0.08"/></radialGradient>
+            <linearGradient id="cnRib" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#2dd4bf"/><stop offset="50%" stop-color="#a855f7"/><stop offset="100%" stop-color="#fbbf24"/></linearGradient>
+            <filter id="cnGlow"><feGaussianBlur stdDeviation="16" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <path d="M-80,580 C240,140 620,760 980,260 C1280,60 1480,640 1720,260" fill="none" stroke="url(#cnRib)" stroke-width="58" filter="url(#cnGlow)" opacity="0.55"/>
+          <circle cx="430" cy="300" r="145" fill="url(#cnSph1)"/><circle cx="430" cy="300" r="145" fill="none" stroke="#fff" stroke-opacity="0.3" stroke-width="2"/>
+          <circle cx="1150" cy="610" r="165" fill="url(#cnSph2)"/><circle cx="1150" cy="610" r="165" fill="none" stroke="#fff" stroke-opacity="0.28" stroke-width="2"/>
+        </svg>`;
+      }
+
+      function applySkin() {
+        const s = SKIN_META[state.skin] || SKIN_META.hyperion;
+        document.body.setAttribute('data-skin', state.skin);
+        document.body.classList.toggle('calm', !!state.calmMotion);
+        document.getElementById('backdrop').innerHTML = renderBackdropSVG(state.skin);
+        document.getElementById('skinTitle').textContent = s.name;
+        document.getElementById('btnSfx').textContent = state.soundOn ? '🔊' : '🔇';
+        document.querySelectorAll('header [data-skin]').forEach(btn => {
+          const act = btn.dataset.skin === state.skin;
+          btn.style.background = act ? 'linear-gradient(135deg,var(--accent-1),var(--accent-2))' : 'transparent';
+          btn.style.color = act ? '#fff' : 'rgba(226,232,240,0.68)';
+        });
+      }
+
+      // ======== SFX & CONFETTI ========
+      let actx = null;
+      function sfx(k) {
+        if (!state.soundOn) return;
+        try {
+          if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+          if (actx.state === 'suspended') actx.resume();
+          const now = actx.currentTime;
+          const t = (f, d, dur, v) => { const o=actx.createOscillator(), g=actx.createGain(); o.type='triangle'; o.frequency.setValueAtTime(f,now+d); g.gain.setValueAtTime(0.0001,now+d); g.gain.exponentialRampToValueAtTime(v,now+d+0.014); g.gain.exponentialRampToValueAtTime(0.0001,now+d+dur); o.connect(g); g.connect(actx.destination); o.start(now+d); o.stop(now+d+dur+0.02); };
+          if (k==='tap') t(740,0,0.07,0.05);
+          else if (k==='win') { t(523,0,0.12,0.08); t(659,0.05,0.16,0.08); t(784,0.1,0.22,0.07); }
+          else if (k==='epic') [523,659,784,1046].forEach((f,i)=>t(f,i*0.07,0.3,0.09));
+        } catch (_) {}
+      }
+      const fxC = document.getElementById('fxCanvas'), fxX = fxC.getContext('2d');
+      let sparks = [], fxOn = false;
+      function fit() { fxC.width = innerWidth; fxC.height = innerHeight; }
+      addEventListener('resize', fit); fit();
+      function boom(x, y, n) {
+        if (state.calmMotion) return;
+        const cs = getComputedStyle(document.body);
+        const cols = [cs.getPropertyValue('--accent-1').trim(), cs.getPropertyValue('--accent-2').trim(), cs.getPropertyValue('--accent-3').trim(), '#fff'];
+        for (let i=0;i<(n||22);i++) {
+          const a=(Math.PI*2*i)/(n||22)+(Math.random()-0.5)*0.4, sp=2.4+Math.random()*5.8;
+          sparks.push({ x:x||innerWidth/2, y:y||innerHeight*0.32, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp-2.2, r:2.5+Math.random()*3.8, c:cols[i%cols.length], a:1 });
+        }
+        if (!fxOn) { fxOn = true; requestAnimationFrame(stepFx); }
+      }
+      function stepFx() {
+        fxX.clearRect(0,0,fxC.width,fxC.height);
+        sparks = sparks.filter(p => p.a > 0.03);
+        sparks.forEach(p => { p.x+=p.vx; p.y+=p.vy; p.vy+=0.16; p.vx*=0.985; p.a-=0.022; fxX.globalAlpha=Math.max(0,p.a); fxX.fillStyle=p.c; fxX.fillRect(p.x,p.y,p.r,p.r*0.6); });
+        fxX.globalAlpha=1;
+        if (sparks.length) requestAnimationFrame(stepFx); else fxOn=false;
+      }
+      function gainXp(pts, ev, msg) {
+        state.xp = (state.xp||0) + pts;
+        document.getElementById('xpPill').textContent = `LVL ${String(Math.floor(state.xp/250)+1).padStart(2,'0')} · ${state.xp} XP`;
+        const el = document.createElement('div'); el.className='xp-pop'; el.textContent='+'+pts+' XP';
+        el.style.left=(ev&&ev.clientX?ev.clientX:innerWidth/2)+'px'; el.style.top=(ev&&ev.clientY?ev.clientY:innerHeight*0.35)+'px';
+        document.body.appendChild(el); setTimeout(()=>el.remove(), 920);
+        sfx(pts>=50?'epic':'win'); boom(ev&&ev.clientX, ev&&ev.clientY, pts>=50?45:18);
+        if (msg) toast(msg);
+      }
+      function toast(msg) { const t=document.getElementById('toast'); t.textContent=msg; t.classList.remove('hidden'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.add('hidden'),2900); }
+
+      // ======== EXACT VERIFIED 12-MONTH FINANCE SIMULATOR ========
+      function simFinance() {
+        const f = state.finance;
+        const ess = (Number(f.hostel)||0)+(Number(f.food)||0)+(Number(f.travel)||0)+(Number(f.family)||0)+(Number(f.pocketBuffer)||0);
+        const inc = (Number(f.salary)||0)+(Number(f.sideIncome)||0);
+        let cc = Number(f.ccDebt)||0, pers = Number(f.personalDebt)||0, oth = Number(f.otherDebt)||0;
+        let ef = Number(f.savings)||0, bike = 0;
+        const startDebt = cc + pers + oth;
+        let debtFree = startDebt<=0 ? 'Debt Free' : 'Beyond 2027', fDF = startDebt<=0;
+        let efDate = ef>=f.emergencyTarget ? 'Ready' : 'Beyond 2027', fEF = ef>=f.emergencyTarget;
+        const rows = [];
+
+        for (let i=0;i<12;i++) {
+          const emiM = i<(Number(f.emiMainMonths)||0) ? (Number(f.emiMain)||0) : 0;
+          const emiO = i<(Number(f.emiOtherMonths)||0) ? (Number(f.emiOther)||0) : 0;
+          const emiTot = emiM + emiO;
+          const sur = Math.max(0, inc - ess - emiTot);
+          let avail = sur, paidCC=0, paidPers=0, paidOth=0, toEf=0, toBike=0;
+
+          if (cc>0 && avail>0) { paidCC=Math.min(cc, Number(f.ccFixedPay)||6000, avail); cc-=paidCC; avail-=paidCC; }
+          if (pers>0 && avail>0) { paidPers=Math.min(pers, avail); pers-=paidPers; avail-=paidPers; }
+          if (oth>0 && avail>0) { paidOth=Math.min(oth, avail); oth-=paidOth; avail-=paidOth; }
+          if (avail>0 && ef<f.emergencyTarget) { toEf=Math.min(f.emergencyTarget-ef, avail); ef+=toEf; avail-=toEf; }
+          if (avail>0) { toBike=avail; bike+=toBike; }
+
+          const endDebt = Math.round(cc+pers+oth);
+          if (!fDF && endDebt<=0) { debtFree = MONTHS[i].name+' 2027'; fDF=true; }
+          if (!fEF && ef>=f.emergencyTarget) { efDate = MONTHS[i].name+' 2027'; fEF=true; }
+          rows.push({ mo:MONTHS[i].short, full:MONTHS[i].name, emiTot, sur, paidCC, paidPers, paidOth, paidTot:paidCC+paidPers+paidOth, endDebt, ef:Math.round(ef), bike:Math.round(bike) });
+        }
+        return { rows, ess, inc, startDebt, debtFree, efDate, finalEf:Math.round(ef), finalBike:Math.round(bike), finalDebt:rows[11].endDebt };
+      }
+
+      // ======== REAL PERSONALIZED DAILY BLUEPRINT ========
+      function isAltSatWfh(iso) {
+        const dt = fromISO(iso);
+        if (dt.getDay() !== 6) return false;
+        const wkNum = Math.floor((dt - new Date(2027,0,1)) / (7*86400000));
+        return wkNum % 2 === 0;
+      }
+
+      function blueprint(iso) {
+        const dow = fromISO(iso).getDay();
+        const isGymDay = [1, 2, 4, 6].includes(dow); // Mon, Tue, Thu, Sat (4 days/wk!)
+        const isAltTech = dow === 2 || dow === 4 || dow === 6;
+        const wfhSat = isAltSatWfh(iso);
+        const gymEve = state.gymSlot === 'evening';
+
+        if (dow === 0) {
+          return [
+            { id:'b1', t:'07:30–08:30', title:'Walk / Mobility / Spiritual Reset', p:'wellbeing' },
+            { id:'b2', t:'09:30–10:30', title:'Weekly Review · Weight (56→70 kg) & ₹ Check', p:'finance' },
+            { id:'b3', t:'11:00–12:30', title:'Parents Call & Family / Meaningful Connection', p:'wellbeing' },
+            { id:'b4', t:'16:00–17:30', title:'Photography / Guitar / Video Editing Joy', p:'hobbies' },
+            { id:'b5', t:'21:00–21:30', title:'Plan Mon–Sat · Calm Journal · No Phone >10:30', p:'wellbeing' }
+          ];
+        }
+
+        const list = [];
+        if (isGymDay && !gymEve) list.push({ id:'b1', t:'06:30–07:30', title:'Gym · 4-Day Progressive Overload (56→70 kg)', p:'health' });
+        else if (!gymEve) list.push({ id:'b1', t:'06:45–07:15', title:'Morning Walk / Stretch + Calm Breath', p:'wellbeing' });
+
+        list.push({ id:'b2', t:'08:00–08:45', title:'High-Protein Breakfast (Hostel + Eggs + Banana)', p:'health' });
+        list.push({ id:'b3', t:'09:30–18:30', title: wfhSat ? 'WFH Alternate Saturday (No Commute!)' : 'Office · SolidWorks & Engineering Comm.', p:'career' });
+
+        if (isGymDay && gymEve) list.push({ id:'b4', t:'19:30–20:30', title:'Gym · 4-Day Progressive Overload (56→70 kg)', p:'health' });
+        else list.push({ id:'b4', t:'19:15–20:00', title: isAltTech ? 'Python / AI Agents / Claude Code / Cyber (Zero→1)' : 'Creo · GD&T · Plastic Design · CAE/HyperMesh', p: isAltTech?'tech':'career' });
+
+        list.push({ id:'b5', t:'20:15–21:00', title: isAltTech ? 'MuscleMate (Web+Mobile) / Video Edit' : 'Mechanical Design Portfolio Build', p:'projects' });
+        list.push({ id:'b6', t:'21:30–22:00', title:'Parents Call + ₹ Spend Log + Guitar/Reading (20m)', p:'hobbies' });
+        list.push({ id:'b7', t:'22:30–23:00', title:'Phone Away · Brain-Dump Calm Mind · Sleep 11:00', p:'wellbeing' });
+        return list;
+      }
+
+      function ensureDay(iso) { if (!state.dayLogs[iso]) state.dayLogs[iso]={ habits:{}, blocks:{}, focusMin:0, note:'' }; return state.dayLogs[iso]; }
+      function dayScore(iso) {
+        const l=state.dayLogs[iso], bp=blueprint(iso);
+        const hDone=l?state.habits.filter(h=>!!l.habits[h.id]).length:0;
+        const bDone=l?bp.filter(b=>!!l.blocks[b.id]).length:0;
+        return { hDone, hTot:state.habits.length, bDone, bTot:bp.length, overall:Math.round((hDone/state.habits.length)*55+(bDone/bp.length)*45), focusMin:l?Number(l.focusMin)||0:0 };
+      }
+      function projectPct(id) { const p=state.projects.find(x=>x.id===id); return p?Math.round((p.steps.filter(s=>s.done).length/Math.max(1,p.steps.length))*100):0; }
+
+      // ======== CONCEPT SVG WIDGETS ========
+      function rpmArcSVG(pct, centerTxt) {
+        const cx=120, cy=118, r=86, st=145, sw=250;
+        const rad=d=>d*Math.PI/180, pt=(d,len)=>[cx+Math.cos(rad(d))*len, cy+Math.sin(rad(d))*len];
+        const path = pv => { const ed=st+sw*Math.max(0.02,Math.min(1,pv/100)); const [x1,y1]=pt(st,r),[x2,y2]=pt(ed,r); return `M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 ${sw*(pv/100)>180?1:0} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`; };
+        let ticks='';
+        for (let i=0;i<=25;i++) { const d=st+(sw*i)/25, [x1,y1]=pt(d,r-2), [x2,y2]=pt(d,i%5===0?r-15:r-8); const lit=i<=Math.round((pct/100)*25); ticks+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${lit?(i>20?'#ef4444':'#fb923c'):'rgba(255,255,255,0.22)'}" stroke-width="${i%5===0?3:1.8}" stroke-linecap="round"/>`; }
+        return `<svg width="240" height="196" viewBox="0 0 240 196" class="shrink-0">
+          <defs><linearGradient id="rpmG" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#f97316"/><stop offset="65%" stop-color="#ef4444"/><stop offset="100%" stop-color="#fef08a"/></linearGradient>
+          <filter id="rg"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+          <path d="${path(100)}" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="11" stroke-linecap="round"/>
+          <path d="${path(pct)}" fill="none" stroke="url(#rpmG)" stroke-width="11" stroke-linecap="round" filter="url(#rg)"/>
+          ${ticks}
+          <text x="${cx}" y="${cy-2}" text-anchor="middle" fill="#fff" font-size="32" font-weight="900" class="tabular-nums">${centerTxt}</text>
+          <text x="${cx}" y="${cy+22}" text-anchor="middle" fill="rgba(255,255,255,0.68)" font-size="12" font-weight="700" class="tabular-nums">${pct}% SCORE</text>
+        </svg>`;
+      }
+
+      function tourbillonSVG(valText, subText, pct) {
+        const teeth = (r1,r2,n) => { let p=[]; for(let i=0;i<n;i++){ const a1=(i/n)*Math.PI*2,a2=((i+0.35)/n)*Math.PI*2,a3=((i+0.55)/n)*Math.PI*2,a4=((i+0.85)/n)*Math.PI*2; p.push(`${(70+Math.cos(a1)*r1).toFixed(1)},${(70+Math.sin(a1)*r1).toFixed(1)}`,`${(70+Math.cos(a2)*r2).toFixed(1)},${(70+Math.sin(a2)*r2).toFixed(1)}`,`${(70+Math.cos(a3)*r2).toFixed(1)},${(70+Math.sin(a3)*r2).toFixed(1)}`,`${(70+Math.cos(a4)*r1).toFixed(1)},${(70+Math.sin(a4)*r1).toFixed(1)}`); } return p.join(' '); };
+        const c=2*Math.PI*58, off=c*(1-Math.min(100,Math.max(0,pct))/100);
+        return `<svg width="140" height="140" viewBox="0 0 140 140" class="shrink-0">
+          <defs><linearGradient id="goldR" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#e5c168"/><stop offset="100%" stop-color="#927029"/></linearGradient></defs>
+          <circle cx="70" cy="70" r="64" fill="rgba(10,12,11,0.72)" stroke="url(#goldR)" stroke-width="2.5"/>
+          <polygon points="${teeth(46,51,18)}" fill="none" stroke="rgba(229,193,104,0.45)" stroke-width="1.2" class="gear-spin"/>
+          <polygon points="${teeth(28,33,12)}" fill="none" stroke="rgba(229,193,104,0.38)" stroke-width="1.2" class="gear-spin-rev"/>
+          <circle cx="70" cy="70" r="58" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="4"/>
+          <circle cx="70" cy="70" r="58" fill="none" stroke="url(#goldR)" stroke-width="4" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 70 70)"/>
+          <rect x="38" y="56" width="64" height="28" rx="8" fill="rgba(7,10,9,0.9)" stroke="rgba(229,193,104,0.45)" stroke-width="1"/>
+          <text x="70" y="72" text-anchor="middle" dominant-baseline="central" fill="#fef08a" font-size="13" font-weight="900" class="tabular-nums">${valText}</text>
+          <text x="70" y="106" text-anchor="middle" fill="rgba(245,212,122,0.8)" font-size="12" font-weight="700">${subText}</text>
+        </svg>`;
+      }
+
+      function crystalCubeSVG(bars) {
+        return `<svg width="210" height="195" viewBox="0 0 210 195" class="shrink-0">
+          <defs><linearGradient id="cBar" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#e0f2fe"/><stop offset="45%" stop-color="#2dd4bf"/><stop offset="100%" stop-color="#a855f7"/></linearGradient>
+          <filter id="cbG"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+          <polygon points="105,16 188,60 188,144 105,186 22,144 22,60" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.52)" stroke-width="1.6"/>
+          <polyline points="22,60 105,104 188,60" fill="none" stroke="rgba(255,255,255,0.34)" stroke-width="1.2"/>
+          <line x1="105" y1="104" x2="105" y2="186" stroke="rgba(255,255,255,0.28)" stroke-width="1.2"/>
+          ${bars.map((v,i)=>{ const h=Math.max(18,Math.round(v*0.9)), x=44+i*26, y=148-h; return `<rect x="${x}" y="${y}" width="16" height="${h}" rx="3" fill="url(#cBar)" filter="url(#cbG)" opacity="0.88"/><polygon points="${x},${y} ${x+8},${y-5} ${x+24},${y-5} ${x+16},${y}" fill="#fff" opacity="0.65"/>`; }).join('')}
+          <text x="58" y="49" fill="#e0f2fe" font-size="12" font-weight="800">365 DAYS</text>
+        </svg>`;
+      }
+
+      // ======== 4 FAITHFUL HERO LAYOUTS ========
+      function renderOsHome() {
+        const sc = dayScore(state.selectedDate);
+        const sim = simFinance();
+        const doneSC = state.scorecard.filter(x=>x.done).length;
+        const mm = String(Math.floor(timer.left/60)).padStart(2,'0'), ss = String(timer.left%60).padStart(2,'0');
+        const efPct = Math.min(100, Math.round((sim.finalEf/Math.max(1,state.finance.emergencyTarget))*100));
+        const wtPct = Math.min(100, Math.round((state.profile.currentWeight/Math.max(1,state.profile.targetWeight))*100));
+
+        if (state.skin === 'hyperion') {
+          const leds = Array.from({length:16},(_,i)=>{ const lit=i<Math.max(2,Math.round((sc.overall/100)*16)), c=i<10?'#ef4444':'#fb923c'; return `<span class="flex-1 h-2.5 rounded-full" style="background:${lit?c:'rgba(255,255,255,0.12)'};${lit?`box-shadow:0 0 12px ${c};`:''}"></span>`; }).join('');
+          return `<div class="space-y-4">
+            <div class="double-slab-wrap max-w-5xl mx-auto">
+              <section class="oglass spec-glint rounded-[28px] p-5 sm:p-7 space-y-6">
+                <div class="flex flex-col lg:flex-row items-center gap-6">
+                  <div class="flex flex-col items-center">${rpmArcSVG(sc.overall, '2027')}<span class="text-xs muted font-bold mt-1">${sc.hDone}/${sc.hTot} habits · ${sc.bDone}/${sc.bTot} blocks</span></div>
+                  <div class="flex-1 w-full space-y-4">
+                    <div class="oglass-tile rounded-2xl p-4 space-y-2">
+                      <div class="flex justify-between text-xs font-black tracking-wider"><span>EMERGENCY FUND · ₹1,00,000 GOAL</span><span style="color:#fb923c" class="tabular-nums">${inr(sim.finalEf)}</span></div>
+                      <div class="h-3.5 rounded-full bg-white/10 p-0.5"><div class="h-full rounded-full molten-sweep" style="width:${efPct}%;background:linear-gradient(90deg,#f97316,#fde047);box-shadow:0 0 16px rgba(249,115,22,0.7);"></div></div>
+                      <div class="flex justify-between text-xs muted tabular-nums"><span>₹0</span><span>₹25k</span><span>₹50k</span><span>₹75k</span><span>₹1L (${sim.efDate})</span></div>
+                    </div>
+                    <div class="oglass-tile rounded-2xl p-4 space-y-2">
+                      <div class="flex justify-between text-xs font-black tracking-wider"><span>NON-EMI DEBT · ₹41,900 → ₹0</span><span style="color:#22c55e">${sim.debtFree}!</span></div>
+                      <div class="h-3.5 rounded-full bg-white/10 p-0.5"><div class="h-full rounded-full molten-sweep" style="width:100%;background:linear-gradient(90deg,#ef4444,#fb923c,#22c55e);box-shadow:0 0 16px rgba(34,197,94,0.5);"></div></div>
+                      <div class="flex justify-between text-xs muted tabular-nums"><span>CC ₹25.9k (₹6k/mo)</span><span>Personal ₹11k</span><span>Other ₹5k</span></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                  <button type="button" data-go="daily" class="oglass-tile rounded-2xl p-4 text-left cursor-pointer"><div class="text-xs muted font-bold">WEIGHT GOAL</div><div class="text-2xl font-black mt-1 tabular-nums">56 → 70</div><div class="text-xs" style="color:#22c55e">~2,600 kcal · 4x gym</div></button>
+                  <button type="button" data-go="projects" class="oglass-tile rounded-2xl p-4 text-left cursor-pointer"><div class="text-xs muted font-bold">Q1–Q2 LEAD</div><div class="text-base font-black mt-1">PORTFOLIO</div><div class="text-xs" style="color:#38bdf8">${projectPct('p_port')}% built</div></button>
+                  <button type="button" data-go="projects" class="oglass-tile rounded-2xl p-4 text-left cursor-pointer"><div class="text-xs muted font-bold">WEB + MOBILE</div><div class="text-base font-black mt-1">MUSCLEMATE</div><div class="text-xs" style="color:#22c55e">${projectPct('p_mm')}% built</div></button>
+                  <button type="button" data-go="projects" class="oglass-tile rounded-2xl p-4 text-left cursor-pointer"><div class="text-xs muted font-bold">POST-DEBT GATE</div><div class="text-xl font-black italic mt-1">R15 / R2M</div><div class="text-xs" style="color:#ef4444">₹2.2L / ₹3.2L + ₹15k</div></button>
+                </div>
+                <div class="oglass-tile rounded-2xl p-2.5 flex items-center gap-1.5">${leds}</div>
+              </section>
+            </div>
+            ${renderQuickStrip()}
+          </div>`;
+        }
+
+        if (state.skin === 'prism') {
+          const pts = sim.rows.map((r,i)=>`${18+i*24},${118-(r.ef/Math.max(1,state.finance.emergencyTarget))*88}`).join(' ');
+          return `<div class="space-y-4">
+            <section class="oglass spec-glint max-w-5xl mx-auto rounded-[32px] p-5 sm:p-8 space-y-5">
+              <div class="text-center text-xs sm:text-sm font-black tracking-[0.22em] opacity-85">PRISM LIQUID OS · 2027</div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="oglass-tile rounded-3xl p-5 flex flex-col items-center justify-center"><button type="button" id="btnOrbTimer" class="crystal-orb w-36 h-36 flex flex-col items-center justify-center cursor-pointer hover:scale-105 transition"><span id="orbTime" class="text-3xl font-black tabular-nums">${mm}:${ss}</span><span class="text-xs font-bold opacity-80">${timer.running?'PAUSE':'START'}</span></button></div>
+                <div class="oglass-tile rounded-3xl p-5 flex flex-col items-center justify-center">${rpmArcSVG(wtPct,'56→70')}<span class="text-xs muted -mt-2">4 days/wk · ~110g protein/day</span></div>
+                <button type="button" data-go="finance" class="oglass-tile rounded-3xl p-5 text-left flex flex-col justify-between cursor-pointer">
+                  <div><div class="text-xs muted font-bold">EMERGENCY FUND</div><div class="text-2xl font-black tabular-nums">₹1,00,000</div><div class="text-xs" style="color:#38bdf8">Debt ₹0: ${sim.debtFree}</div></div>
+                  <svg viewBox="0 0 300 130" class="w-full h-24"><polyline points="${pts}" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/></svg>
+                </button>
+              </div>
+              <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+                <button type="button" data-go="projects" class="oglass-tile rounded-2xl p-4 flex flex-col items-center gap-1.5 cursor-pointer"><span class="text-2xl">📐</span><span class="text-xs font-black">PORTFOLIO</span><span class="text-xs muted">${projectPct('p_port')}%</span></button>
+                <button type="button" data-go="projects" class="oglass-tile rounded-2xl p-4 flex flex-col items-center gap-1.5 cursor-pointer"><span class="text-2xl">🏋️</span><span class="text-xs font-black">MUSCLEMATE</span><span class="text-xs muted">${projectPct('p_mm')}%</span></button>
+                <button type="button" data-go="projects" class="oglass-tile rounded-2xl p-4 flex flex-col items-center gap-1.5 cursor-pointer"><span class="text-2xl italic font-black" style="color:#38bdf8">R15</span><span class="text-xs font-black">R15 / R2M</span><span class="text-xs muted">After EF ₹1L</span></button>
+                <button type="button" data-go="daily" class="oglass-tile rounded-2xl p-4 flex flex-col items-center gap-1.5 cursor-pointer"><span class="text-2xl">🎸</span><span class="text-xs font-black">JOY &amp; PEACE</span><span class="text-xs muted">Guitar · Photo · Read</span></button>
+              </div>
+            </section>
+            ${renderQuickStrip()}
+          </div>`;
+        }
+
+        if (state.skin === 'atelier') {
+          const m = MONTHS[state.selectedMonth];
+          const off = new Date(2027, m.idx, 1).getDay();
+          let daysHtml = '';
+          for (let i=0;i<off;i++) daysHtml += '<span></span>';
+          for (let d=1;d<=m.days;d++) {
+            const iso = '2027-'+String(m.idx+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+            const isBday = iso==='2027-08-23';
+            const isSel = iso===state.selectedDate;
+            daysHtml += `<button type="button" data-open-day="${iso}" class="w-8 h-8 mx-auto rounded-lg text-xs font-bold tabular-nums cursor-pointer ${isSel?'text-black font-black':isBday?'ring-2 ring-[#fbbf24]':'hover:bg-white/10'}" style="${isSel?'background:linear-gradient(135deg,#fef08a,#c99a32);':''}">${isBday?'🎂':d}</button>`;
+          }
+          return `<div class="space-y-4">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch max-w-6xl mx-auto">
+              <section class="lg:col-span-3 oglass spec-glint rounded-3xl p-5 flex flex-row lg:flex-col items-center justify-around gap-4">
+                ${tourbillonSVG('56→70', 'KG TARGET', wtPct)}
+                ${tourbillonSVG('2027', doneSC+'/14 GOALS', Math.round((doneSC/14)*100))}
+              </section>
+              <section class="lg:col-span-6 oglass spec-glint rounded-3xl p-5 sm:p-7 flex flex-col justify-between gap-4">
+                <div class="flex items-center justify-between">
+                  <button type="button" data-mo-step="-1" class="oglass-tile w-8 h-8 rounded-lg cursor-pointer">‹</button>
+                  <h2 class="text-xl sm:text-2xl font-black tracking-widest" style="color:#fef08a">${m.short.toUpperCase()} 2027</h2>
+                  <button type="button" data-mo-step="1" class="oglass-tile w-8 h-8 rounded-lg cursor-pointer">›</button>
+                </div>
+                <div class="grid grid-cols-7 gap-1 text-center text-xs font-bold muted"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
+                <div class="grid grid-cols-7 gap-1.5 text-center">${daysHtml}</div>
+                <div class="text-xs text-center muted">${m.q} · ${m.theme}${m.idx===7?' · 🎂 Aug 23 Birthday!':''}</div>
+              </section>
+              <section class="lg:col-span-3 oglass spec-glint rounded-3xl p-5 flex flex-col justify-between gap-3">
+                <button type="button" data-go="finance" class="oglass-tile rounded-2xl p-4 text-center cursor-pointer" style="border-color:rgba(229,193,104,0.45)"><div class="text-base font-black tracking-widest" style="color:#fef08a">DEBT ₹0</div><div class="text-xs muted mt-0.5">${sim.debtFree}</div></button>
+                <button type="button" data-go="projects" class="oglass-tile rounded-2xl p-4 text-center cursor-pointer" style="border-color:rgba(229,193,104,0.45)"><div class="text-base font-black tracking-widest" style="color:#fef08a">PORTFOLIO</div><div class="text-xs muted mt-0.5">SolidWorks · Creo</div></button>
+                <button type="button" data-go="finance" class="oglass-tile rounded-2xl p-4 text-center cursor-pointer" style="border-color:rgba(229,193,104,0.45)"><div class="text-base font-black tracking-widest" style="color:#fef08a">EF ₹1,00,000</div><div class="text-xs muted mt-0.5">${sim.efDate}</div></button>
+                <button type="button" data-go="projects" class="oglass-tile rounded-2xl p-4 text-center cursor-pointer" style="border-color:rgba(229,193,104,0.45)"><div class="text-base font-black tracking-widest" style="color:#fef08a">R15 / R2M</div><div class="text-xs muted mt-0.5">2028 Ready</div></button>
+              </section>
+            </div>
+            ${renderQuickStrip()}
+          </div>`;
+        }
+
+        const n = new Date(), liveHM = String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
+        return `<div class="space-y-4 chrono-stage">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center max-w-6xl mx-auto">
+            <section class="lg:col-span-3 chrono-left oglass spec-glint rounded-3xl p-4 space-y-2.5">
+              <button type="button" data-go="projects" class="w-full oglass-tile rounded-2xl p-3.5 text-left cursor-pointer"><div class="text-xs font-black">PORTFOLIO</div><div class="text-xs muted mt-0.5">SolidWorks · Creo · CAE</div></button>
+              <button type="button" data-go="projects" class="w-full oglass-tile rounded-2xl p-3.5 text-left cursor-pointer"><div class="text-xs font-black">MUSCLEMATE</div><div class="text-xs muted mt-0.5">Web + Mobile MVP</div></button>
+              <button type="button" data-go="daily" class="w-full oglass-tile rounded-2xl p-3.5 text-left cursor-pointer"><div class="text-xs font-black">REELS ≤ 45M</div><div class="text-xs muted mt-0.5">No phone >10:30 PM</div></button>
+            </section>
+            <section class="lg:col-span-6 chrono-center oglass spec-glint rounded-3xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div class="text-center sm:text-left space-y-2">
+                <div class="text-xs font-bold tracking-widest" style="color:#2dd4bf">CLEAN SLATE · 2027</div>
+                <div id="chronoTime" class="text-5xl sm:text-6xl font-black tabular-nums">${liveHM}</div>
+                <div class="text-xs muted tabular-nums">Today: <strong style="color:#fbbf24">${sc.overall}%</strong> · 🎂 Aug 23 · ${doneSC}/14</div>
+                <button type="button" data-go="daily" class="accent-btn px-4 py-2 rounded-xl text-xs font-bold cursor-pointer mt-1">Open Day Plan →</button>
+              </div>
+              ${crystalCubeSVG([35,58,48,76,Math.max(30,sc.overall)])}
+            </section>
+            <section class="lg:col-span-3 chrono-right oglass spec-glint rounded-3xl p-4 space-y-2.5">
+              <button type="button" data-go="projects" class="w-full oglass-tile rounded-2xl p-3.5 text-left cursor-pointer"><div class="text-xs font-black">PYTHON + AI</div><div class="text-xs muted mt-0.5">Zero → Claude · Cyber</div></button>
+              <button type="button" data-go="daily" class="w-full oglass-tile rounded-2xl p-3.5 text-left cursor-pointer"><div class="text-xs font-black">56 → 70 KG</div><div class="text-xs muted mt-0.5">4x gym · Hostel bulk</div></button>
+              <button type="button" data-go="finance" class="w-full oglass-tile rounded-2xl p-3.5 text-left cursor-pointer"><div class="text-xs font-black">DEBT ₹0</div><div class="text-xs" style="color:#fbbf24">${sim.debtFree}!</div></button>
+            </section>
+          </div>
+          ${renderQuickStrip()}
+        </div>`;
+      }
+
+      function renderQuickStrip() {
+        const l = ensureDay(state.selectedDate);
+        return `<section class="oglass max-w-6xl mx-auto rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs font-black muted mr-1">${state.selectedDate}:</span>
+            ${['h_gym','h_food','h_call','h_reels','h_bed'].map(id => {
+              const h = state.habits.find(x=>x.id===id), d = !!l.habits[id];
+              return `<button type="button" data-hab="${id}" class="oglass-tile px-2.5 py-1 rounded-full text-xs font-bold cursor-pointer" style="${d?'background:rgba(34,197,94,0.28);border-color:#22c55e;':''}">${d?'✓ ':''}${esc(h.title)}</button>`;
+            }).join('')}
+          </div>
+          <button type="button" data-go="daily" class="text-xs font-bold cursor-pointer hover:underline shrink-0" style="color:var(--accent-1)">All 10 Habits &amp; Blocks →</button>
+        </section>`;
+      }
+
+      function renderDaily() {
+        const iso = state.selectedDate, dt = fromISO(iso), l = ensureDay(iso), sc = dayScore(iso), bp = blueprint(iso);
+        const wfh = isAltSatWfh(iso);
+        const isBday = iso === '2027-08-23';
+        return `<div class="space-y-4 max-w-6xl mx-auto">
+          ${isBday?`<div class="oglass rounded-2xl p-4 text-center font-black text-sm" style="border-color:#fbbf24;color:#fef08a;">🎂 Happy 24th Birthday! You’re non-EMI debt free with ~₹48,100 Emergency Fund. Celebrate cleanly!</div>`:''}
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <section class="lg:col-span-7 oglass rounded-3xl p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h1 class="text-xl font-black grad-head">${dt.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</h1>
+                  <p class="text-xs muted">Score ${sc.overall}% · ${wfh?'Alternate Sat WFH (No Commute!)':'Work 9:30–6:30'} · Sleep 11:00–6:30</p>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" id="btnGymSwap" class="oglass-tile px-2.5 h-8 rounded-xl text-xs font-bold cursor-pointer">${state.gymSlot==='morning'?'🌅 6:30 AM Gym':'🌆 7:30 PM Gym'}</button>
+                  <button type="button" data-shift="-1" class="oglass-tile w-8 h-8 rounded-xl cursor-pointer">‹</button>
+                  <input type="date" id="dayPick" value="${iso}" class="oglass-tile px-2 h-8 rounded-xl text-xs cursor-pointer"/>
+                  <button type="button" data-shift="1" class="oglass-tile w-8 h-8 rounded-xl cursor-pointer">›</button>
+                </div>
+              </div>
+              <div class="space-y-2">
+                ${bp.map(b => {
+                  const p = PILLARS[b.p], done = !!l.blocks[b.id];
+                  return `<button type="button" data-blk="${b.id}" class="w-full oglass-tile rounded-2xl p-3 text-left flex items-center gap-3 cursor-pointer ${done?'opacity-60':''}" style="border-left:4px solid ${p.color}">
+                    <span class="w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold shrink-0" style="${done?'background:#22c55e;color:#fff;':'border:1px solid rgba(255,255,255,0.3);'}">${done?'✓':''}</span>
+                    <div class="flex-1 min-w-0"><div class="text-xs sm:text-sm font-bold truncate ${done?'line-through':''}">${esc(b.title)}</div><div class="text-xs muted tabular-nums">${b.t} · ${p.icon} ${p.name}</div></div>
+                  </button>`;
+                }).join('')}
+              </div>
+            </section>
+            <section class="lg:col-span-5 oglass rounded-3xl p-5 space-y-3">
+              <div class="flex justify-between items-center"><h2 class="text-sm font-black">ALL 10 DAILY NON-NEGOTIABLES</h2><span class="text-xs font-bold tabular-nums" style="color:#22c55e">${sc.hDone}/10</span></div>
+              <div class="grid grid-cols-1 gap-1.5">
+                ${state.habits.map(h => {
+                  const d=!!l.habits[h.id], p=PILLARS[h.p];
+                  return `<button type="button" data-hab="${h.id}" class="w-full oglass-tile rounded-xl p-2.5 text-left flex items-center gap-2.5 cursor-pointer" style="${d?'background:rgba(34,197,94,0.22);border-color:#22c55e;':''}">
+                    <span class="text-sm">${d?'✅':p.icon}</span><div class="flex-1 min-w-0"><div class="text-xs font-bold truncate">${esc(h.title)}</div><div class="text-xs muted">${esc(h.sub)}</div></div>
+                  </button>`;
+                }).join('')}
+              </div>
+              <textarea id="dayNote" rows="2" placeholder="Calm brain-dump · 1 win, 1 thing let go, zero guilt..." class="oglass-tile w-full rounded-2xl p-2.5 text-xs">${esc(l.note||'')}</textarea>
+            </section>
+          </div>
+
+          <!-- Instant Daily ₹ Expense Logger right inside Day Plan -->
+          <section class="oglass rounded-3xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="flex items-center gap-3 shrink-0">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg oglass-tile">💸</div>
+              <div>
+                <div class="text-xs font-black tracking-wider">TODAY’S ₹ SPEND (${iso})</div>
+                <div class="text-base font-black tabular-nums" style="color:#eab308">${inr((state.txns||[]).filter(t=>t.date===iso&&t.type==='expense').reduce((s,t)=>s+(Number(t.amount)||0),0))} <button type="button" data-go="finance" class="text-xs font-bold ml-1 hover:underline cursor-pointer" style="color:var(--accent-1)">Open Full Tracker →</button></div>
+              </div>
+            </div>
+            <form id="dayQuickTxForm" class="flex flex-wrap sm:flex-nowrap items-center gap-2 flex-1 md:max-w-2xl justify-end">
+              <input name="amount" type="number" min="1" step="any" required placeholder="₹ Amount" class="oglass-tile w-24 sm:w-28 px-3 py-2 rounded-xl text-xs tabular-nums"/>
+              <select name="cat" class="oglass-tile px-2.5 py-2 rounded-xl text-xs">
+                ${FIN_CATS.filter(c=>c.group==='expense').map(c=>`<option value="${c.id}">${c.icon} ${c.id}</option>`).join('')}
+              </select>
+              <input name="note" placeholder="Tea, eggs, metro..." class="oglass-tile flex-1 min-w-[120px] px-3 py-2 rounded-xl text-xs"/>
+              <button type="submit" class="accent-btn px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer shrink-0">+ Log ₹</button>
+            </form>
+          </section>
+        </div>`;
+      }
+
+      function renderMonths() {
+        const mIdx = state.selectedMonth, m = MONTHS[mIdx], goals = state.monthGoals[mIdx]||[], sim = simFinance(), fin = sim.rows[mIdx];
+        const off = (new Date(2027, mIdx, 1).getDay()+6)%7;
+        let cells = '';
+        for (let i=0;i<off;i++) cells += '<div class="hidden sm:block"></div>';
+        for (let d=1;d<=m.days;d++) {
+          const iso='2027-'+String(mIdx+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'), sc=dayScore(iso).overall, isBday=iso==='2027-08-23';
+          cells += `<button type="button" data-open-day="${iso}" class="oglass-tile rounded-xl p-2 min-h-[54px] text-left flex flex-col justify-between cursor-pointer ${isBday?'ring-2 ring-[#fbbf24]':iso===state.selectedDate?'ring-2 ring-[var(--accent-1)]':''}"><span class="text-xs font-black tabular-nums">${isBday?'🎂 23':d}</span>${sc>0?`<span class="text-xs font-bold" style="color:var(--accent-1)">${sc}%</span>`:''}</button>`;
+        }
+        return `<div class="space-y-4 max-w-6xl mx-auto">
+          <div class="oglass rounded-2xl p-2 flex gap-1 overflow-x-auto no-scrollbar">${MONTHS.map(x=>`<button type="button" data-mo="${x.idx}" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer ${x.idx===mIdx?'accent-btn':'muted'}">${x.short}${x.idx===7?' 🎂':''}</button>`).join('')}</div>
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+            <section class="xl:col-span-8 oglass rounded-3xl p-5 space-y-3">
+              <div class="flex flex-wrap justify-between gap-2">
+                <div><div class="text-xs font-bold" style="color:var(--accent-1)">${m.q} · ${m.theme} · Weight Target: ${m.wt}</div><h1 class="text-2xl font-black grad-head">${m.name} 2027</h1><p class="text-xs muted">${m.focus}</p></div>
+                <div class="oglass-tile px-3 py-2 rounded-xl text-xs text-right tabular-nums"><div class="muted">Debt → EF</div><strong><span style="color:${fin.endDebt===0?'#22c55e':'#eab308'}">${inr(fin.endDebt)}</span> → <span style="color:#38bdf8">${inr(fin.ef)}</span></strong></div>
+              </div>
+              <div class="grid grid-cols-4 sm:grid-cols-7 gap-2">${cells}</div>
+            </section>
+            <section class="xl:col-span-4 oglass rounded-3xl p-5 space-y-3">
+              <h2 class="text-sm font-black">${m.short.toUpperCase()} TARGETS</h2>
+              <div class="space-y-2">${goals.map(g=>`<button type="button" data-tmg="${g.id}" class="w-full oglass-tile rounded-xl p-3 text-left flex gap-2 text-xs cursor-pointer" style="${g.done?'border-color:#22c55e;background:rgba(34,197,94,0.18);':''}"><span>${g.done?'✅':'⬜'}</span><span class="${g.done?'line-through opacity-60':''}">${esc(g.text)}</span></button>`).join('')}</div>
+            </section>
+          </div>
+        </div>`;
+      }
+
+      function renderFinance() {
+        const f = state.finance, sim = simFinance();
+        const ym = String(state.selectedDate || '2027-01-01').slice(0, 7);
+        const ymParts = ym.split('-').map(Number);
+        const moLabel = (MONTHS[(ymParts[1]||1)-1] || MONTHS[0]).name + ' ' + (ymParts[0]||2027);
+        const act = getMonthActuals(ym);
+        const bal = liveBalancesFromTxns();
+        const todayTx = (state.txns || []).filter(t => t.date === state.selectedDate);
+        const todaySpent = todayTx.filter(t => t.type === 'expense').reduce((s,t)=>s+(Number(t.amount)||0), 0);
+        const emiPlannedThisMo = (ymParts[0]===2027 && (ymParts[1]-1)<(Number(f.emiMainMonths)||0) ? (Number(f.emiMain)||0) : 0) + (Number(f.emiOther)||0);
+        const budgetPlan = [
+          { cat:'Hostel',       budget:Number(f.hostel)||0 },
+          { cat:'Food',         budget:Number(f.food)||0 },
+          { cat:'Travel',       budget:Number(f.travel)||0 },
+          { cat:'Family',       budget:Number(f.family)||0 },
+          { cat:'Gym/Health',   budget:Math.round((Number(f.pocketBuffer)||2000)*0.5) },
+          { cat:'Mobile/Bills', budget:Math.round((Number(f.pocketBuffer)||2000)*0.5) },
+          { cat:'EMI Main',     budget:ymParts[0]===2027 && (ymParts[1]-1)<(Number(f.emiMainMonths)||0) ? (Number(f.emiMain)||0) : 0 },
+          { cat:'EMI Other',    budget:Number(f.emiOther)||0 }
+        ];
+        const leftToSpend = Math.max(0, (act.income > 0 ? act.income : Number(f.salary)||45000) - act.expense - act.debt - act.savings);
+
+        const filteredTx = (state.txns || [])
+          .filter(t => finFilterType === 'all' || t.type === finFilterType)
+          .filter(t => !finSearch.trim() || [t.cat, t.note, t.mode, t.date].join(' ').toLowerCase().includes(finSearch.trim().toLowerCase()))
+          .slice().sort((a,b) => b.date.localeCompare(a.date));
+
+        const subTabs = `<div class="oglass rounded-2xl p-1.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-1">
+            ${[['daily','💸 Daily Tracker'],['balances','💳 Live Debt & 1-Tap Bills'],['plan','📊 2027 Payoff Plan']].map(([id,lbl])=>`<button type="button" data-fintab="${id}" class="px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition ${state.finTab===id?'accent-btn':'muted hover:text-white'}">${lbl}</button>`).join('')}
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            <button type="button" id="btnFinCsv" class="oglass-tile px-3 py-1.5 rounded-xl font-bold cursor-pointer">Export CSV</button>
+          </div>
+        </div>`;
+
+        if (state.finTab === 'balances') {
+          const quickBills = [
+            { label:'Salary In',      type:'income',  cat:'Salary',       amount:Number(f.salary)||45000, mode:'Bank' },
+            { label:'Hostel Fee',     type:'expense', cat:'Hostel',       amount:Number(f.hostel)||8500,  mode:'UPI' },
+            { label:'Family Support', type:'expense', cat:'Family',       amount:Number(f.family)||12000, mode:'UPI' },
+            { label:'Main EMI',       type:'expense', cat:'EMI Main',     amount:Number(f.emiMain)||8500, mode:'Bank' },
+            { label:'Other EMI',      type:'expense', cat:'EMI Other',    amount:Number(f.emiOther)||1000,mode:'Bank' },
+            { label:'CC Payment',     type:'debt',    cat:'CC Pay',       amount:Number(f.ccFixedPay)||6000, mode:'UPI' },
+            { label:'Personal Loan',  type:'debt',    cat:'Personal Pay', amount:1000, mode:'UPI' },
+            { label:'Other Loan',     type:'debt',    cat:'Other Loan',   amount:1000, mode:'UPI' },
+            { label:'To Emergency EF',type:'savings', cat:'Emergency EF', amount:5000, mode:'Bank' }
+          ];
+          return `<div class="space-y-4 max-w-6xl mx-auto">
+            ${subTabs}
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <div class="oglass rounded-2xl p-4 space-y-1.5">
+                <div class="text-xs muted font-bold">💳 CREDIT CARD LEFT</div>
+                <div class="text-2xl font-black tabular-nums" style="color:${bal.ccLeft===0?'#22c55e':'#eab308'}">${inr(bal.ccLeft)}</div>
+                <div class="text-xs muted">Paid: ${inr(bal.ccPaid)} / ${inr(f.ccDebt)}</div>
+                <div class="h-1.5 rounded-full bg-white/10 overflow-hidden"><div class="h-full" style="width:${Math.min(100,Math.round(bal.ccPaid/Math.max(1,f.ccDebt)*100))}%;background:#eab308"></div></div>
+              </div>
+              <div class="oglass rounded-2xl p-4 space-y-1.5">
+                <div class="text-xs muted font-bold">🤝 PERSONAL BORROWING</div>
+                <div class="text-2xl font-black tabular-nums" style="color:${bal.persLeft===0?'#22c55e':'#fb923c'}">${inr(bal.persLeft)}</div>
+                <div class="text-xs muted">Paid: ${inr(bal.persPaid)} / ${inr(f.personalDebt)}</div>
+                <div class="h-1.5 rounded-full bg-white/10 overflow-hidden"><div class="h-full" style="width:${Math.min(100,Math.round(bal.persPaid/Math.max(1,f.personalDebt)*100))}%;background:#fb923c"></div></div>
+              </div>
+              <div class="oglass rounded-2xl p-4 space-y-1.5">
+                <div class="text-xs muted font-bold">🧾 OTHER LOANS</div>
+                <div class="text-2xl font-black tabular-nums" style="color:${bal.othLeft===0?'#22c55e':'#ef4444'}">${inr(bal.othLeft)}</div>
+                <div class="text-xs muted">Paid: ${inr(bal.othPaid)} / ${inr(f.otherDebt)}</div>
+                <div class="h-1.5 rounded-full bg-white/10 overflow-hidden"><div class="h-full" style="width:${Math.min(100,Math.round(bal.othPaid/Math.max(1,f.otherDebt)*100))}%;background:#ef4444"></div></div>
+              </div>
+              <div class="oglass rounded-2xl p-4 space-y-1.5">
+                <div class="text-xs muted font-bold">🛡️ LIVE EMERGENCY FUND</div>
+                <div class="text-2xl font-black tabular-nums" style="color:#38bdf8">${inr(bal.efSaved)}</div>
+                <div class="text-xs muted">Goal: ${inr(f.emergencyTarget)} · Bike: ${inr(bal.bikeSaved)}</div>
+                <div class="h-1.5 rounded-full bg-white/10 overflow-hidden"><div class="h-full" style="width:${Math.min(100,Math.round(bal.efSaved/Math.max(1,f.emergencyTarget)*100))}%;background:#38bdf8"></div></div>
+              </div>
+            </div>
+
+            <section class="oglass rounded-3xl p-5 space-y-3">
+              <div>
+                <h2 class="text-sm font-black">1-TAP MONTHLY BILL &amp; DEBT LOGGER (${state.selectedDate})</h2>
+                <p class="text-xs muted">Click any shortcut to immediately record that fixed payment in your Daily Finance Tracker.</p>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                ${quickBills.map((qb, i) => {
+                  const c = getFinCat(qb.cat);
+                  return `<button type="button" data-qbill="${i}" class="oglass-tile rounded-2xl p-3.5 text-left flex items-center justify-between gap-2 cursor-pointer hover:-translate-y-0.5 transition">
+                    <div class="flex items-center gap-2.5"><span class="text-lg">${c.icon}</span><div><div class="text-xs font-black">${qb.label}</div><div class="text-xs muted">${qb.type} · ${qb.mode}</div></div></div>
+                    <strong class="text-sm tabular-nums" style="color:${c.color}">${inr(qb.amount)}</strong>
+                  </button>`;
+                }).join('')}
+              </div>
+            </section>
+          </div>`;
+        }
+
+        if (state.finTab === 'plan') {
+          return `<div class="space-y-4 max-w-6xl mx-auto">
+            ${subTabs}
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <div class="oglass rounded-2xl p-4"><div class="text-xs muted font-bold">FIXED ESSENTIALS</div><div class="text-2xl font-black tabular-nums mt-1">${inr(sim.ess)}</div><div class="text-xs muted">Includes ₹2k gym/pocket</div></div>
+              <div class="oglass rounded-2xl p-4"><div class="text-xs muted font-bold">NON-EMI DEBT FREE</div><div class="text-xl font-black mt-1" style="color:#22c55e">${sim.debtFree}!</div><div class="text-xs muted">₹8.5k EMI ends April</div></div>
+              <div class="oglass rounded-2xl p-4"><div class="text-xs muted font-bold">EMERGENCY FUND</div><div class="text-2xl font-black tabular-nums mt-1" style="color:#38bdf8">${inr(sim.finalEf)}</div><div class="text-xs muted">Goal ₹1L: ${sim.efDate}</div></div>
+              <div class="oglass rounded-2xl p-4"><div class="text-xs muted font-bold">DEC BIKE SEED</div><div class="text-2xl font-black tabular-nums mt-1" style="color:#f97316">${inr(sim.finalBike)}</div><div class="text-xs muted">2028: ₹16.5k/mo free!</div></div>
+            </div>
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+              <section class="xl:col-span-4 oglass rounded-3xl p-5 grid grid-cols-2 gap-2 text-xs">
+                <div class="col-span-2 text-sm font-black">YOUR EXACT ₹ NUMBERS</div>
+                ${[['salary','Salary'],['sideIncome','Side Income'],['hostel','Hostel Fee'],['food','Food'],['travel','Travel'],['family','Family Support'],['pocketBuffer','Gym+Mob+Buf'],['emiMain','Main EMI'],['emiMainMonths','Main Mo. Left'],['emiOther','Other EMI'],['emiOtherMonths','Other Mo. Left'],['ccDebt','CC Debt'],['ccFixedPay','CC Fix Pay/mo'],['personalDebt','Personal Debt'],['otherDebt','Other Loan'],['emergencyTarget','EF Goal']].map(([k,l])=>`<label class="space-y-0.5"><span class="muted font-bold">${l}</span><input data-fin="${k}" type="number" value="${f[k]}" class="oglass-tile w-full px-2 py-1.5 rounded-xl tabular-nums"/></label>`).join('')}
+              </section>
+              <section class="xl:col-span-8 oglass rounded-3xl p-5 overflow-x-auto">
+                <div class="text-xs muted mb-2">Exact Jan–Dec 2027 waterfall (CC fixed ₹6k → Personal → Other → Emergency Fund ₹1L → Bike Seed):</div>
+                <table class="w-full text-xs tabular-nums border-collapse">
+                  <thead><tr class="muted border-b border-white/15"><th class="py-2 text-left">Month</th><th class="py-2 text-right">EMIs</th><th class="py-2 text-right">Surplus</th><th class="py-2 text-right">Debt Paid</th><th class="py-2 text-right">End Debt</th><th class="py-2 text-right">EF Total</th><th class="py-2 text-right">Bike Seed</th></tr></thead>
+                  <tbody>${sim.rows.map(r=>`<tr class="border-b border-white/10 ${r.full==='May'?'bg-emerald-500/10':r.full==='August'?'bg-amber-500/10':''}"><td class="py-2 font-bold">${r.full}${r.full==='May'?' 🎉':r.full==='August'?' 🎂':''}</td><td class="py-2 text-right">${inr(r.emiTot)}</td><td class="py-2 text-right">${inr(r.sur)}</td><td class="py-2 text-right">${inr(r.paidTot)}</td><td class="py-2 text-right font-bold" style="color:${r.endDebt===0?'#22c55e':'#eab308'}">${inr(r.endDebt)}</td><td class="py-2 text-right" style="color:#38bdf8">${inr(r.ef)}</td><td class="py-2 text-right" style="color:#f97316">${inr(r.bike)}</td></tr>`).join('')}</tbody>
+                </table>
+              </section>
+            </div>
+          </div>`;
+        }
+
+        // DEFAULT SUB-TAB: DAILY FINANCE TRACKER
+        return `<div class="space-y-4 max-w-6xl mx-auto">
+          ${subTabs}
+
+          <!-- Monthly Actuals KPI Row -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="oglass rounded-2xl p-4"><div class="text-xs muted font-bold">${moLabel.toUpperCase()} INCOME</div><div class="text-2xl font-black tabular-nums mt-1" style="color:#22c55e">${inr(act.income)}</div><div class="text-xs muted">Planned: ${inr(f.salary)}</div></div>
+            <div class="oglass rounded-2xl p-4"><div class="text-xs muted font-bold">SPENT THIS MONTH</div><div class="text-2xl font-black tabular-nums mt-1" style="color:#ef4444">${inr(act.expense)}</div><div class="text-xs muted">Budget: ${inr(sim.ess + emiPlannedThisMo)}</div></div>
+            <div class="oglass rounded-2xl p-4"><div class="text-xs muted font-bold">DEBT + EF LOGGED</div><div class="text-xl font-black tabular-nums mt-1" style="color:#38bdf8">${inr(act.debt)} <span class="text-xs font-normal muted">+ ${inr(act.savings)}</span></div><div class="text-xs muted">Live Debt Left: ${inr(bal.ccLeft+bal.persLeft+bal.othLeft)}</div></div>
+            <div class="oglass rounded-2xl p-4"><div class="text-xs muted font-bold">SAFE LEFT (${moLabel.slice(0,3)})</div><div class="text-2xl font-black tabular-nums mt-1" style="color:${leftToSpend>0?'#eab308':'#ef4444'}">${inr(leftToSpend)}</div><div class="text-xs muted">Today spent: ${inr(todaySpent)}</div></div>
+          </div>
+
+          <!-- Fast Daily Entry Form -->
+          <section class="oglass rounded-3xl p-4 sm:p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-sm font-black tracking-tight">➕ LOG DAILY TRANSACTION</h2>
+              <span class="text-xs muted">Auto-checks your daily “Log ₹ Spend” habit &amp; updates live debt/EF balances!</span>
+            </div>
+            <form id="finTxForm" class="grid grid-cols-2 sm:grid-cols-12 gap-2 text-xs">
+              <input name="date" type="date" value="${state.selectedDate}" class="oglass-tile sm:col-span-2 px-2.5 py-2 rounded-xl tabular-nums"/>
+              <select name="type" id="txTypeSel" class="oglass-tile sm:col-span-2 px-2.5 py-2 rounded-xl font-bold">
+                <option value="expense">Expense</option>
+                <option value="debt">Debt Paid</option>
+                <option value="savings">Savings / EF</option>
+                <option value="income">Income</option>
+              </select>
+              <select name="cat" id="txCatSel" class="oglass-tile sm:col-span-2 px-2.5 py-2 rounded-xl">
+                ${FIN_CATS.map(c=>`<option value="${c.id}" data-grp="${c.group}">${c.icon} ${c.id}</option>`).join('')}
+              </select>
+              <input name="amount" type="number" min="1" step="any" required placeholder="₹ Amount" class="oglass-tile sm:col-span-2 px-2.5 py-2 rounded-xl tabular-nums font-bold"/>
+              <select name="mode" class="oglass-tile sm:col-span-1 px-2 py-2 rounded-xl">
+                <option value="UPI">UPI</option>
+                <option value="Cash">Cash</option>
+                <option value="Card">Card</option>
+                <option value="Bank">Bank</option>
+              </select>
+              <input name="note" placeholder="Note (tea, metro, eggs...)" class="oglass-tile col-span-2 sm:col-span-2 px-2.5 py-2 rounded-xl"/>
+              <button type="submit" class="accent-btn col-span-2 sm:col-span-1 px-3 py-2 rounded-xl font-bold cursor-pointer">Save</button>
+            </form>
+          </section>
+
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+            <!-- Today's Spend Breakdown + Actual vs Budget Bars -->
+            <section class="xl:col-span-5 space-y-4">
+              <div class="oglass rounded-3xl p-4 sm:p-5 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <h2 class="text-sm font-black">TODAY (${state.selectedDate})</h2>
+                  <div class="flex items-center gap-1">
+                    <button type="button" data-shift="-1" class="oglass-tile w-7 h-7 rounded-lg cursor-pointer">‹</button>
+                    <button type="button" data-shift="1" class="oglass-tile w-7 h-7 rounded-lg cursor-pointer">›</button>
+                  </div>
+                </div>
+                <div class="space-y-1.5">
+                  ${todayTx.map(t => {
+                    const c = getFinCat(t.cat);
+                    const sign = t.type==='income' ? '+' : t.type==='savings' ? '→' : '−';
+                    const col = t.type==='income' ? '#22c55e' : t.type==='savings' ? '#38bdf8' : t.type==='debt' ? '#eab308' : '#ef4444';
+                    return `<div class="oglass-tile rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs">
+                      <div class="flex items-center gap-2 min-w-0"><span>${c.icon}</span><div class="min-w-0"><div class="font-bold truncate">${esc(t.cat)}${t.note?` · <span class="font-normal muted">${esc(t.note)}</span>`:''}</div><div class="muted">${t.mode} · ${t.type}</div></div></div>
+                      <div class="flex items-center gap-2 shrink-0"><strong class="tabular-nums" style="color:${col}">${sign}${inr(t.amount)}</strong><button type="button" data-del-tx="${t.id}" class="opacity-60 hover:opacity-100 cursor-pointer">✕</button></div>
+                    </div>`;
+                  }).join('') || `<p class="text-xs muted text-center py-5 border border-dashed border-white/15 rounded-2xl">No entries logged on ${state.selectedDate} yet.</p>`}
+                </div>
+              </div>
+
+              <div class="oglass rounded-3xl p-4 sm:p-5 space-y-2.5">
+                <h2 class="text-sm font-black">${moLabel.toUpperCase()} ACTUAL vs BUDGET</h2>
+                ${budgetPlan.filter(b=>b.budget>0).map(b => {
+                  const spent = act.byCat[b.cat] || 0;
+                  const pct = Math.min(100, Math.round((spent / Math.max(1, b.budget)) * 100));
+                  const barCol = spent > b.budget ? '#ef4444' : pct >= 85 ? '#eab308' : '#22c55e';
+                  return `<div class="space-y-1 text-xs">
+                    <div class="flex justify-between tabular-nums"><span class="font-bold">${getFinCat(b.cat).icon} ${b.cat}</span><span>${inr(spent)} <span class="muted">/ ${inr(b.budget)}</span></span></div>
+                    <div class="h-1.5 rounded-full bg-white/10 overflow-hidden"><div class="h-full rounded-full" style="width:${pct}%;background:${barCol}"></div></div>
+                  </div>`;
+                }).join('')}
+              </div>
+            </section>
+
+            <!-- Searchable Full Transactions Ledger -->
+            <section class="xl:col-span-7 oglass rounded-3xl p-4 sm:p-5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-sm font-black">TRANSACTION LEDGER (${filteredTx.length})</h2>
+                <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                  <input id="finSearchInp" value="${esc(finSearch)}" placeholder="Search..." class="oglass-tile px-2.5 py-1.5 rounded-xl w-32 sm:w-40"/>
+                  <select id="finFilterSel" class="oglass-tile px-2 py-1.5 rounded-xl">
+                    <option value="all" ${finFilterType==='all'?'selected':''}>All</option>
+                    <option value="expense" ${finFilterType==='expense'?'selected':''}>Expense</option>
+                    <option value="debt" ${finFilterType==='debt'?'selected':''}>Debt Paid</option>
+                    <option value="savings" ${finFilterType==='savings'?'selected':''}>Savings</option>
+                    <option value="income" ${finFilterType==='income'?'selected':''}>Income</option>
+                  </select>
+                </div>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs tabular-nums border-collapse">
+                  <thead><tr class="muted border-b border-white/15"><th class="py-2 text-left">Date</th><th class="py-2 text-left">Category</th><th class="py-2 text-left">Note</th><th class="py-2 text-left">Mode</th><th class="py-2 text-right">Amount</th><th class="py-2"></th></tr></thead>
+                  <tbody>
+                    ${filteredTx.slice(0, 60).map(t => {
+                      const c = getFinCat(t.cat);
+                      const col = t.type==='income' ? '#22c55e' : t.type==='savings' ? '#38bdf8' : t.type==='debt' ? '#eab308' : '#ef4444';
+                      const sign = t.type==='income' ? '+' : t.type==='savings' ? '→' : '−';
+                      return `<tr class="border-b border-white/10">
+                        <td class="py-2 whitespace-nowrap muted">${t.date}</td>
+                        <td class="py-2 whitespace-nowrap font-bold">${c.icon} ${esc(t.cat)}</td>
+                        <td class="py-2 max-w-[160px] truncate muted">${esc(t.note||'—')}</td>
+                        <td class="py-2 muted">${esc(t.mode)}</td>
+                        <td class="py-2 text-right font-black whitespace-nowrap" style="color:${col}">${sign}${inr(t.amount)}</td>
+                        <td class="py-2 text-right"><button type="button" data-del-tx="${t.id}" class="opacity-60 hover:opacity-100 cursor-pointer px-1">✕</button></td>
+                      </tr>`;
+                    }).join('') || `<tr><td colspan="6" class="py-10 text-center muted">Start logging your daily tea, food, travel, EMI, or salary above — everything saves automatically!</td></tr>`}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </div>`;
+      }
+
+      function renderProjects() {
+        const sim = simFinance(), b = state.bike;
+        const price = b.selected==='r15' ? Number(b.r15Price) : Number(b.r2mPrice);
+        const down = Math.round(price * ((Number(b.downPct)||25)/100));
+        const loan = Math.max(0, price - down);
+        const mr = ((Number(b.aprPct)||11)/100)/12, n = Math.max(12, Number(b.loanMonths)||36);
+        const estEmi = Math.round((loan * mr * Math.pow(1+mr, n)) / (Math.pow(1+mr, n) - 1));
+        const cashNeeded = down + Number(b.gearBudget);
+        const monthsAfterDec = Math.max(0, Math.ceil(Math.max(0, cashNeeded - sim.finalBike) / 16500));
+
+        return `<div class="space-y-4 max-w-6xl mx-auto">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            ${state.projects.map(p => `<article class="oglass rounded-3xl p-5 space-y-3">
+              <div class="flex justify-between"><div><span class="text-xs font-bold" style="color:${p.color}">${p.tag}</span><h3 class="text-base font-black">${p.name}</h3><p class="text-xs muted mt-0.5">${p.desc}</p></div><strong class="tabular-nums" style="color:${p.color}">${projectPct(p.id)}%</strong></div>
+              <div class="space-y-1.5">${p.steps.map(s=>`<button type="button" data-ps="${p.id}:${s.id}" class="w-full oglass-tile rounded-xl p-2.5 text-left text-xs flex gap-2 cursor-pointer"><span>${s.done?'✅':'⬜'}</span><span class="${s.done?'line-through opacity-60':''}">${esc(s.text)}</span></button>`).join('')}</div>
+            </article>`).join('')}
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <section class="oglass rounded-3xl p-5 space-y-2.5">
+              <h2 class="text-sm font-black">2027 SKILL PROGRESSION</h2>
+              ${state.skills.map(sk=>`<div class="space-y-1 text-xs"><div class="flex justify-between font-bold"><span>${sk.name}</span><span>${sk.pct}%</span></div><input type="range" min="0" max="100" step="5" value="${sk.pct}" data-sk="${sk.id}" class="w-full"/></div>`).join('')}
+            </section>
+
+            <section class="oglass rounded-3xl p-5 space-y-3">
+              <div class="flex justify-between items-center"><h2 class="text-sm font-black">🏍️ YAMAHA R15 vs R2M GATE</h2><div class="oglass-tile rounded-lg p-0.5 flex text-xs"><button type="button" data-bk-sel="r15" class="px-2.5 py-1 rounded-md font-bold cursor-pointer ${b.selected==='r15'?'accent-btn':''}">R15 · ₹2.2L</button><button type="button" data-bk-sel="r2m" class="px-2.5 py-1 rounded-md font-bold cursor-pointer ${b.selected==='r2m'?'accent-btn':''}">R2M · ₹3.2L</button></div></div>
+              <div class="grid grid-cols-3 gap-2 text-xs">
+                <label><span class="muted">On-Road ₹</span><input data-bk="${b.selected==='r15'?'r15Price':'r2mPrice'}" type="number" value="${price}" class="oglass-tile w-full px-2 py-2 rounded-xl tabular-nums mt-1"/></label>
+                <label><span class="muted">Gear ₹</span><input data-bk="gearBudget" type="number" value="${b.gearBudget}" class="oglass-tile w-full px-2 py-2 rounded-xl tabular-nums mt-1"/></label>
+                <label><span class="muted">Down %</span><input data-bk="downPct" type="number" value="${b.downPct}" class="oglass-tile w-full px-2 py-2 rounded-xl tabular-nums mt-1"/></label>
+              </div>
+              <div class="oglass-tile rounded-2xl p-3.5 text-xs space-y-1.5 tabular-nums">
+                <div class="flex justify-between"><span>Down Payment (${b.downPct}%) + Gear</span><strong>${inr(cashNeeded)}</strong></div>
+                <div class="flex justify-between"><span>Est. Bike EMI (36m @ ${b.aprPct}%)</span><strong>${inr(estEmi)}/mo</strong></div>
+                <div class="flex justify-between"><span>Safe Post-Debt Readiness</span><strong style="color:#38bdf8">${monthsAfterDec===0?'Late 2027!':`~${monthsAfterDec} mo into 2028`}</strong></div>
+                <div class="text-xs muted pt-1 border-t border-white/10">Safety tip: Add riding gloves (₹1.5–2.5k) to helmet + jacket + shoes.</div>
+              </div>
+
+              <div class="pt-2 space-y-1.5">
+                <div class="text-xs font-black muted">FIRST-TIME TRAVEL MILESTONES</div>
+                ${state.trips.map(tr=>`<button type="button" data-tr="${tr.id}" class="w-full oglass-tile rounded-xl p-2.5 text-left text-xs flex gap-2 cursor-pointer"><span>${tr.done?'✅':'✈️'}</span><div class="flex-1"><strong>${tr.q} · ${tr.name}</strong><div class="muted">${tr.desc}</div></div></button>`).join('')}
+              </div>
+            </section>
+          </div>
+        </div>`;
+      }
+
+      function renderScorecard() {
+        const done = state.scorecard.filter(x=>x.done).length;
+        return `<section class="oglass max-w-5xl mx-auto rounded-3xl p-5 sm:p-6 space-y-4">
+          <div class="flex justify-between items-center"><div><h1 class="text-2xl font-black grad-head">THE 2027 SCORECARD</h1><p class="text-xs muted">Physical · Mental · Spiritual · Communication · Wealth · Skill</p></div><strong class="text-xl tabular-nums">${done}/14</strong></div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            ${state.scorecard.map(g=>{ const p=PILLARS[g.p]||PILLARS.career; return `<button type="button" data-sc="${g.id}" class="oglass-tile rounded-2xl p-3.5 text-left flex items-center gap-3 cursor-pointer" style="${g.done?'border-color:#22c55e;background:rgba(34,197,94,0.18);':''}">
+              <span class="w-7 h-7 rounded-xl flex items-center justify-center text-xs font-black shrink-0" style="${g.done?'background:#22c55e;color:#fff':'background:rgba(255,255,255,0.1)'}">${g.done?'✓':g.id}</span>
+              <div class="flex-1"><div class="text-xs sm:text-sm font-bold ${g.done?'line-through opacity-70':''}">${esc(g.text)}</div><div class="text-xs" style="color:${p.color}">${p.icon} ${p.name}</div></div>
+            </button>`; }).join('')}
+          </div>
+        </section>`;
+      }
+
+      function renderSystem() {
+        return `<div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-5xl mx-auto">
+          <section class="oglass rounded-3xl p-5 space-y-3">
+            <h2 class="text-base font-black grad-head">4 CONCEPT ARCHITECTURES</h2>
+            <div class="grid grid-cols-2 gap-2">${Object.entries(SKIN_META).map(([k,v])=>`<button type="button" data-skin="${k}" class="oglass-tile rounded-2xl p-3 text-left text-xs cursor-pointer ${state.skin===k?'ring-2 ring-[var(--accent-1)]':''}"><div class="font-black">${v.name}</div><div class="muted mt-0.5">${v.sub.split('·')[0]}</div></button>`).join('')}</div>
+            <label class="oglass-tile rounded-xl p-3 flex justify-between text-xs font-bold cursor-pointer"><span>Calm Motion</span><input id="togCalm" type="checkbox" ${state.calmMotion?'checked':''}/></label>
+          </section>
+          <section class="oglass rounded-3xl p-5 space-y-3 text-xs md:col-span-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-black grad-head">GOOGLE SHEETS CLOUD SYNC (LAPTOP ↔ PHONE)</h2>
+                <p class="muted">100% free &amp; private · Mirrors your ledger to “Daily Finance” &amp; “2027 Scorecard” tabs.</p>
+              </div>
+              <span id="cloudStatusText" class="oglass-tile px-3 py-1 rounded-full font-bold">${cloudCfg.lastSync ? 'Synced ' + esc(cloudCfg.lastSync) : (cloudCfg.url ? 'Ready' : 'Not connected')}</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
+              <label class="md:col-span-7 space-y-1">
+                <span class="muted font-bold">Apps Script Web App URL (ends in /exec)</span>
+                <input id="cloudUrlInp" type="url" value="${esc(cloudCfg.url || '')}" placeholder="https://script.google.com/macros/s/.../exec" class="oglass-tile w-full px-3 py-2 rounded-xl"/>
+              </label>
+              <label class="md:col-span-5 space-y-1">
+                <span class="muted font-bold">Secret Sync Key</span>
+                <input id="cloudKeyInp" type="password" value="${esc(cloudCfg.key || '')}" placeholder="Same SYNC_KEY from google-apps-script.gs" class="oglass-tile w-full px-3 py-2 rounded-xl"/>
+              </label>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <label class="oglass-tile px-3 py-2 rounded-xl flex items-center gap-2 font-bold cursor-pointer"><input id="togAutoSync" type="checkbox" ${cloudCfg.autoSync?'checked':''}/><span>Auto-Sync on every change</span></label>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" id="btnSaveCloud" class="oglass-tile px-3.5 py-2 rounded-xl font-bold cursor-pointer">Save Keys</button>
+                <button type="button" id="btnPushCloud" class="accent-btn px-3.5 py-2 rounded-xl font-bold cursor-pointer">↑ Push Now</button>
+                <button type="button" id="btnPullCloud" class="oglass-tile px-3.5 py-2 rounded-xl font-bold cursor-pointer">↓ Pull from Sheet</button>
+                <button type="button" id="btnInstallPwa" class="hidden oglass-tile px-3.5 py-2 rounded-xl font-bold cursor-pointer" style="border-color:#22c55e;color:#22c55e">📲 Install App</button>
+              </div>
+            </div>
+          </section>
+          <section class="oglass rounded-3xl p-5 space-y-3 text-xs">
+            <h2 class="text-base font-black grad-head">PROFILE &amp; BACKUP</h2>
+            <div class="grid grid-cols-2 gap-2">
+              <label><span class="muted">Current Weight (kg)</span><input id="wtCur" type="number" step="0.5" value="${state.profile.currentWeight}" class="oglass-tile w-full px-3 py-2 rounded-xl mt-1 tabular-nums"/></label>
+              <label><span class="muted">Target Weight (kg)</span><input id="wtTar" type="number" step="0.5" value="${state.profile.targetWeight}" class="oglass-tile w-full px-3 py-2 rounded-xl mt-1 tabular-nums"/></label>
+            </div>
+            <div class="oglass-tile rounded-xl p-3 muted">Age ${state.profile.age} (24 on Aug 23, 2027) · ${state.profile.heightFt} · ~${state.profile.kcalTarget} kcal / ~${state.profile.proteinTarget}g protein</div>
+            <div class="flex flex-wrap gap-2 pt-2">
+              <button type="button" id="btnExp" class="oglass-tile px-4 py-2 rounded-xl font-bold cursor-pointer">Export JSON</button>
+              <label class="oglass-tile px-4 py-2 rounded-xl font-bold cursor-pointer">Import JSON<input id="inpImp" type="file" accept=".json" class="hidden"/></label>
+              <button type="button" id="btnReset" class="oglass-tile px-4 py-2 rounded-xl font-bold cursor-pointer" style="color:#ef4444">Reset Defaults</button>
+            </div>
+          </section>
+        </div>`;
+      }
+
+      function toggleTimer() {
+        if (timer.running) { clearInterval(timer.id); timer.running=false; renderAll(); return; }
+        sfx('tap'); timer.running=true; renderAll();
+        timer.id = setInterval(()=>{
+          timer.left--;
+          if (timer.left<=0) { clearInterval(timer.id); timer.running=false; ensureDay(state.selectedDate).focusMin=(Number(ensureDay(state.selectedDate).focusMin)||0)+timer.min; timer.left=timer.min*60; gainXp(50,null,'Focus Sprint Complete!'); save(); renderAll(); return; }
+          const o=document.getElementById('orbTime'); if (o) o.textContent=String(Math.floor(timer.left/60)).padStart(2,'0')+':'+String(timer.left%60).padStart(2,'0');
+        },1000);
+      }
+
+      function openDrawer(iso) {
+        const l=ensureDay(iso), bp=blueprint(iso);
+        document.getElementById('drawerBox').innerHTML = `<div class="space-y-3">
+          <div class="flex justify-between items-center"><h2 class="text-lg font-black">${iso}${iso==='2027-08-23'?' 🎂':''}</h2><button type="button" id="drX" class="oglass-tile w-8 h-8 rounded-xl cursor-pointer">✕</button></div>
+          <div class="space-y-1.5">${bp.map(b=>`<button type="button" data-drb="${b.id}" class="w-full oglass-tile rounded-xl p-2.5 text-left text-xs flex gap-2 cursor-pointer"><span>${l.blocks[b.id]?'✅':'⬜'}</span><span>${b.t} · ${b.title}</span></button>`).join('')}</div>
+          <button type="button" id="drGo" class="accent-btn w-full py-2 rounded-xl text-xs font-bold cursor-pointer">Open Full Day</button>
+        </div>`;
+        document.getElementById('drawerBg').classList.remove('hidden');
+        document.getElementById('drX').onclick=()=>document.getElementById('drawerBg').classList.add('hidden');
+        document.getElementById('drGo').onclick=()=>{ state.selectedDate=iso; state.view='daily'; save(); document.getElementById('drawerBg').classList.add('hidden'); renderAll(); };
+        document.querySelectorAll('[data-drb]').forEach(b=>b.onclick=e=>{ l.blocks[b.dataset.drb]=!l.blocks[b.dataset.drb]; if(l.blocks[b.dataset.drb]) gainXp(25,e); save(); openDrawer(iso); renderAll(); });
+      }
+      document.getElementById('drawerBg').onclick=e=>{ if(e.target.id==='drawerBg') e.target.classList.add('hidden'); };
+
+      function openQuickAdd() {
+        document.getElementById('modalBox').innerHTML = `<form id="qf" class="space-y-3">
+          <h2 class="text-base font-black grad-head">Quick Add Goal (${MONTHS[state.selectedMonth].short})</h2>
+          <input name="txt" required placeholder="Type your goal or task..." class="oglass-tile w-full px-3 py-2.5 rounded-xl text-sm"/>
+          <select name="p" class="oglass-tile w-full px-3 py-2 rounded-xl text-xs">${Object.entries(PILLARS).map(([k,v])=>`<option value="${k}">${v.icon} ${v.name}</option>`).join('')}</select>
+          <div class="flex justify-end gap-2"><button type="button" id="qx" class="oglass-tile px-3 py-2 rounded-xl text-xs cursor-pointer">Cancel</button><button type="submit" class="accent-btn px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">Add</button></div>
+        </form>`;
+        document.getElementById('modalBg').classList.remove('hidden');
+        document.getElementById('qx').onclick=()=>document.getElementById('modalBg').classList.add('hidden');
+        document.getElementById('qf').onsubmit=e=>{ e.preventDefault(); const fd=new FormData(e.target); (state.monthGoals[state.selectedMonth]=state.monthGoals[state.selectedMonth]||[]).push({id:uid('g'),p:String(fd.get('p')),text:String(fd.get('txt')).trim(),done:false}); save(); document.getElementById('modalBg').classList.add('hidden'); renderAll(); toast('Added!'); };
+      }
+      document.getElementById('modalBg').onclick=e=>{ if(e.target.id==='modalBg') e.target.classList.add('hidden'); };
+
+      function bindGlint() {
+        if (state.calmMotion || matchMedia('(pointer:coarse)').matches) return;
+        document.querySelectorAll('.spec-glint').forEach(el => {
+          el.addEventListener('mousemove', e => {
+            const r=el.getBoundingClientRect();
+            el.style.setProperty('--mx', ((e.clientX-r.left)/r.width*100)+'%');
+            el.style.setProperty('--my', ((e.clientY-r.top)/r.height*100)+'%');
+          });
+        });
+      }
+
+      function renderDock() {
+        const d = document.getElementById('dock');
+        d.innerHTML = DOCK.map(it=>`<button type="button" data-dk="${it.id}" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer transition ${state.view===it.id?'accent-btn':'muted hover:text-white'}"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">${it.icon}</svg><span>${it.label}</span></button>`).join('');
+        d.querySelectorAll('[data-dk]').forEach(b=>b.onclick=()=>{ sfx('tap'); state.view=b.dataset.dk; save(); renderAll(); scrollTo({top:0,behavior:'smooth'}); });
+      }
+
+      function bindAll() {
+        const s = document.getElementById('stage');
+        s.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{ state.view=b.dataset.go; save(); renderAll(); });
+        s.querySelectorAll('[data-skin]').forEach(b=>b.onclick=()=>{ state.skin=b.dataset.skin; sfx('tap'); applySkin(); save(); renderAll(); });
+        s.querySelectorAll('[data-hab]').forEach(b=>b.onclick=e=>{ const l=ensureDay(state.selectedDate); l.habits[b.dataset.hab]=!l.habits[b.dataset.hab]; if(l.habits[b.dataset.hab]) gainXp(15,e,'Habit done!'); save(); renderAll(); });
+        s.querySelectorAll('[data-blk]').forEach(b=>b.onclick=e=>{ const l=ensureDay(state.selectedDate); l.blocks[b.dataset.blk]=!l.blocks[b.dataset.blk]; if(l.blocks[b.dataset.blk]) gainXp(25,e,'Block crushed!'); save(); renderAll(); });
+        s.querySelectorAll('[data-shift]').forEach(b=>b.onclick=()=>{ state.selectedDate=shiftDay(state.selectedDate,Number(b.dataset.shift)); save(); renderAll(); });
+        const gs=document.getElementById('btnGymSwap'); if(gs) gs.onclick=()=>{ state.gymSlot=state.gymSlot==='morning'?'evening':'morning'; sfx('tap'); save(); renderAll(); toast('Gym switched to '+state.gymSlot+' slot'); };
+        const dp=document.getElementById('dayPick'); if(dp) dp.onchange=()=>{ state.selectedDate=dp.value; save(); renderAll(); };
+        const dn=document.getElementById('dayNote'); if(dn) dn.oninput=()=>{ ensureDay(state.selectedDate).note=dn.value; save(); };
+        const orb=document.getElementById('btnOrbTimer'); if(orb) orb.onclick=toggleTimer;
+        s.querySelectorAll('[data-mo]').forEach(b=>b.onclick=()=>{ state.selectedMonth=Number(b.dataset.mo); save(); renderAll(); });
+        s.querySelectorAll('[data-mo-step]').forEach(b=>b.onclick=()=>{ state.selectedMonth=(state.selectedMonth+Number(b.dataset.moStep)+12)%12; save(); renderAll(); });
+        s.querySelectorAll('[data-open-day]').forEach(b=>b.onclick=()=>openDrawer(b.dataset.openDay));
+        s.querySelectorAll('[data-tmg]').forEach(b=>b.onclick=e=>{ const g=(state.monthGoals[state.selectedMonth]||[]).find(x=>x.id===b.dataset.tmg); if(g){ g.done=!g.done; if(g.done) gainXp(40,e); save(); renderAll(); } });
+        s.querySelectorAll('[data-fin]').forEach(i=>i.onchange=()=>{ state.finance[i.dataset.fin]=Number(i.value)||0; save(); renderAll(); });
+        s.querySelectorAll('[data-fintab]').forEach(b=>b.onclick=()=>{ state.finTab=b.dataset.fintab; sfx('tap'); save(); renderAll(); });
+        const fCsv=document.getElementById('btnFinCsv'); if(fCsv) fCsv.onclick=exportFinCsv;
+        const dqTx=document.getElementById('dayQuickTxForm');
+        if(dqTx) dqTx.onsubmit=e=>{
+          e.preventDefault(); const fd=new FormData(e.target);
+          if(addTxn({ date:state.selectedDate, type:'expense', cat:String(fd.get('cat')), amount:fd.get('amount'), mode:'UPI', note:String(fd.get('note')||'') }, e)) renderAll();
+        };
+        const fTx=document.getElementById('finTxForm');
+        if(fTx) {
+          const tpSel=document.getElementById('txTypeSel'), ctSel=document.getElementById('txCatSel');
+          const syncCats=()=>{
+            const tp=tpSel.value;
+            let firstVis=null;
+            Array.from(ctSel.options).forEach(opt=>{
+              const ok=opt.dataset.grp===tp;
+              opt.hidden=!ok;
+              if(ok && !firstVis) firstVis=opt.value;
+            });
+            if(firstVis) ctSel.value=firstVis;
+          };
+          syncCats();
+          tpSel.onchange=syncCats;
+          fTx.onsubmit=e=>{
+            e.preventDefault(); const fd=new FormData(e.target);
+            const ok=addTxn({ date:String(fd.get('date')||state.selectedDate), type:String(fd.get('type')), cat:String(fd.get('cat')), amount:fd.get('amount'), mode:String(fd.get('mode')||'UPI'), note:String(fd.get('note')||'') }, e);
+            if(ok) { state.selectedDate=String(fd.get('date')||state.selectedDate); save(); renderAll(); }
+          };
+        }
+        s.querySelectorAll('[data-del-tx]').forEach(b=>b.onclick=()=>{ state.txns=(state.txns||[]).filter(t=>t.id!==b.dataset.delTx); save(); renderAll(); toast('Transaction removed'); });
+        const fSrch=document.getElementById('finSearchInp'); if(fSrch) fSrch.onchange=()=>{ finSearch=fSrch.value; renderAll(); };
+        const fFilt=document.getElementById('finFilterSel'); if(fFilt) fFilt.onchange=()=>{ finFilterType=fFilt.value; renderAll(); };
+        s.querySelectorAll('[data-qbill]').forEach(b=>b.onclick=e=>{
+          const f=state.finance;
+          const qbs=[
+            { type:'income',  cat:'Salary',       amount:Number(f.salary)||45000, mode:'Bank', note:'Monthly salary' },
+            { type:'expense', cat:'Hostel',       amount:Number(f.hostel)||8500,  mode:'UPI',  note:'Hostel fee' },
+            { type:'expense', cat:'Family',       amount:Number(f.family)||12000, mode:'UPI',  note:'Family support' },
+            { type:'expense', cat:'EMI Main',     amount:Number(f.emiMain)||8500, mode:'Bank', note:'Main EMI' },
+            { type:'expense', cat:'EMI Other',    amount:Number(f.emiOther)||1000,mode:'Bank', note:'Other EMI' },
+            { type:'debt',    cat:'CC Pay',       amount:Number(f.ccFixedPay)||6000, mode:'UPI', note:'Monthly CC payment' },
+            { type:'debt',    cat:'Personal Pay', amount:1000, mode:'UPI', note:'Personal borrowing payment' },
+            { type:'debt',    cat:'Other Loan',   amount:1000, mode:'UPI', note:'Other loan payment' },
+            { type:'savings', cat:'Emergency EF', amount:5000, mode:'Bank', note:'Emergency Fund deposit' }
+          ];
+          const q=qbs[Number(b.dataset.qbill)];
+          if(q && addTxn({ date:state.selectedDate, ...q }, e)) renderAll();
+        });
+        s.querySelectorAll('[data-ps]').forEach(b=>b.onclick=e=>{ const [pid,sid]=b.dataset.ps.split(':'); const st=state.projects.find(p=>p.id===pid)?.steps.find(x=>x.id===sid); if(st){ st.done=!st.done; if(st.done) gainXp(45,e); save(); renderAll(); } });
+        s.querySelectorAll('[data-sk]').forEach(i=>i.onchange=e=>{ const sk=state.skills.find(x=>x.id===i.dataset.sk); if(sk){ sk.pct=Number(i.value); gainXp(10,e); save(); renderAll(); } });
+        s.querySelectorAll('[data-bk-sel]').forEach(b=>b.onclick=()=>{ state.bike.selected=b.dataset.bkSel; save(); renderAll(); });
+        s.querySelectorAll('[data-bk]').forEach(i=>i.onchange=()=>{ state.bike[i.dataset.bk]=Number(i.value)||0; save(); renderAll(); });
+        s.querySelectorAll('[data-tr]').forEach(b=>b.onclick=e=>{ const tr=state.trips.find(x=>x.id===b.dataset.tr); if(tr){ tr.done=!tr.done; if(tr.done) gainXp(75,e,'First trip unlocked! ✈️'); save(); renderAll(); } });
+        s.querySelectorAll('[data-sc]').forEach(b=>b.onclick=e=>{ const g=state.scorecard.find(x=>x.id===Number(b.dataset.sc)); if(g){ g.done=!g.done; if(g.done) gainXp(100,e,'Scorecard Win!'); save(); renderAll(); } });
+        const tc=document.getElementById('togCalm'); if(tc) tc.onchange=()=>{ state.calmMotion=tc.checked; applySkin(); save(); };
+        const wc=document.getElementById('wtCur'); if(wc) wc.onchange=()=>{ state.profile.currentWeight=Number(wc.value)||56; save(); };
+        const wt=document.getElementById('wtTar'); if(wt) wt.onchange=()=>{ state.profile.targetWeight=Number(wt.value)||70; save(); };
+        const ex=document.getElementById('btnExp'); if(ex) ex.onclick=()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'})); a.download='2027-my-verified-glass-os.json'; a.click(); toast('Exported!'); };
+        const im=document.getElementById('inpImp'); if(im) im.onchange=e=>{ const f=e.target.files?.[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{ try{ state=JSON.parse(String(r.result)); save(); applySkin(); renderAll(); toast('Imported!'); }catch(_){ toast('Bad JSON'); } }; r.readAsText(f); };
+        const rs=document.getElementById('btnReset'); if(rs) rs.onclick=()=>{ state=defaultState(); save(); applySkin(); renderAll(); toast('Reset to verified defaults'); };
+        const cUrl=document.getElementById('cloudUrlInp'), cKey=document.getElementById('cloudKeyInp'), cAuto=document.getElementById('togAutoSync');
+        const cSave=document.getElementById('btnSaveCloud');
+        if(cSave) cSave.onclick=()=>{
+          cloudCfg.url=cUrl.value.trim(); cloudCfg.key=cKey.value.trim(); cloudCfg.autoSync=cAuto.checked;
+          saveCloudCfg(); setSyncPill(cloudCfg.url&&cloudCfg.key?'idle':'local', cloudCfg.url&&cloudCfg.key?'Ready':'Local'); toast('Sync settings saved!');
+        };
+        if(cAuto) cAuto.onchange=()=>{ cloudCfg.autoSync=cAuto.checked; saveCloudCfg(); };
+        const cPush=document.getElementById('btnPushCloud'); if(cPush) cPush.onclick=()=>{ if(cUrl&&cKey){ cloudCfg.url=cUrl.value.trim(); cloudCfg.key=cKey.value.trim(); saveCloudCfg(); } pushToCloud(false); };
+        const cPull=document.getElementById('btnPullCloud'); if(cPull) cPull.onclick=()=>{ if(cUrl&&cKey){ cloudCfg.url=cUrl.value.trim(); cloudCfg.key=cKey.value.trim(); saveCloudCfg(); } pullFromCloud(false, true); };
+        const pwaBtn=document.getElementById('btnInstallPwa');
+        if(pwaBtn && deferredInstallPrompt) {
+          pwaBtn.classList.remove('hidden');
+          pwaBtn.onclick=async()=>{ deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice; deferredInstallPrompt=null; pwaBtn.classList.add('hidden'); };
+        }
+        bindGlint();
+      }
+
+      function renderAll() {
+        applySkin(); renderDock();
+        document.getElementById('xpPill').textContent = `LVL ${String(Math.floor(state.xp/250)+1).padStart(2,'0')} · ${state.xp} XP`;
+        const st = document.getElementById('stage');
+        if (state.view==='os') st.innerHTML = renderOsHome();
+        else if (state.view==='daily') st.innerHTML = renderDaily();
+        else if (state.view==='months') st.innerHTML = renderMonths();
+        else if (state.view==='finance') st.innerHTML = renderFinance();
+        else if (state.view==='projects') st.innerHTML = renderProjects();
+        else if (state.view==='scorecard') st.innerHTML = renderScorecard();
+        else if (state.view==='system') st.innerHTML = renderSystem();
+        st.classList.remove('stage-enter'); void st.offsetWidth; st.classList.add('stage-enter');
+        bindAll();
+      }
+
+      document.querySelectorAll('header [data-skin]').forEach(btn=>btn.onclick=()=>{ state.skin=btn.dataset.skin; sfx('tap'); applySkin(); save(); renderAll(); });
+      document.getElementById('btnSfx').onclick=()=>{ state.soundOn=!state.soundOn; applySkin(); if(state.soundOn) sfx('win'); save(); };
+      document.getElementById('btnQuick').onclick=openQuickAdd;
+      setInterval(()=>{ const c=document.getElementById('chronoTime'); if(c){ const n=new Date(); c.textContent=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0'); } }, 15000);
+      const syncBtn=document.getElementById('btnSyncPill');
+      if(syncBtn) syncBtn.onclick=()=>{ state.view='system'; renderAll(); };
+      window.addEventListener('online', ()=>{ if(cloudCfg.url&&cloudCfg.key&&cloudCfg.pending) pushToCloud(true); });
+      window.addEventListener('offline', ()=>setSyncPill('offline','Offline'));
+      window.addEventListener('beforeinstallprompt', (e)=>{ e.preventDefault(); deferredInstallPrompt=e; const b=document.getElementById('btnInstallPwa'); if(b) b.classList.remove('hidden'); });
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        navigator.serviceWorker.register('./sw.js').catch(()=>{});
+      }
+      renderAll();
+      setSyncPill(cloudCfg.url&&cloudCfg.key?'idle':'local', cloudCfg.lastSync ? 'Synced '+cloudCfg.lastSync : (cloudCfg.url?'Ready':'Local'));
+      if (cloudCfg.url && cloudCfg.key && navigator.onLine) { pullFromCloud(true, false); }
+    })();
+  </script>
+</body>
+</html>
